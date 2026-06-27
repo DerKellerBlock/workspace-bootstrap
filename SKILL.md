@@ -72,7 +72,7 @@ The workflow follows the same loop proven in nak-hopper-game: plan -> review-bli
 
 **Goal:** Create ONLY the meta-repo + write the detailed plan. No siblings yet.
 
-1. If vorbild project(s) exist: read their structure (`.opencode/`, `AGENTS.md`, `workspace.yml`, `docs/ai/`, `scripts/`) to understand the pattern.
+1. If vorbild project(s) exist: read their structure (`.opencode/`, `AGENTS.md`, `workspace.yml`, `docs/ai/`, `scripts/`) to understand the pattern. If no vorbild projects exist, use the default pattern from this skill (Meta-Repo + Siblings with full docs/ai/ tree) as the internal reference — the templates in references/ ARE the pattern.
 2. Create meta-repo skeleton — see `references/meta-repo-structure.md` for the complete file tree and content templates.
 3. Git init + initial commit in meta-repo.
 4. Write the setup plan to `meta/docs/superpowers/plans/YYYY-MM-DD-<workspace-name>-setup-plan.md` — see `references/plan-template.md`.

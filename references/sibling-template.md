@@ -85,9 +85,23 @@ Dieses Dokument fokussiert den Workstream des `<SIBLING_NAME>`-Siblings im <WORK
 
 <CURRENT_STATE>
 
+Default (Skeleton-Phase nach Phase B):
+```markdown
+## Current State
+
+Skeleton only. No code/content yet. Phase B am YYYY-MM-DD ausgefuehrt.
+```
+
 ## Nächster konkreter Schritt
 
 <NEXT_CONCRETE_STEP>
+
+Default (Skeleton-Phase nach Phase B):
+```markdown
+## Next Concrete Step
+
+Wait for approved plan in `../<META_REPO_NAME>/docs/superpowers/plans/` before creating code/content.
+```
 
 ## AI Agent Onboarding
 

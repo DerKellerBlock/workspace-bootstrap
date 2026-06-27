@@ -152,7 +152,7 @@ Zentrale OpenCode-Konfiguration. Definiert Instructions, Permissions, Model, Sub
 {
   "elevenlabs": {
     "type": "local",
-    "command": ["npx", "-y", "@ elevenlabs/elevenlabs-mcp"],
+    "command": ["npx", "-y", "@elevenlabs/elevenlabs-mcp"],
     "enabled": false,
     "environment": { "ELEVENLABS_API_KEY": "${ELEVENLABS_API_KEY}" }
   }
@@ -318,18 +318,51 @@ Manifest aller Repos. Wird von `workspace_check.sh` und `workspace_status.sh` ge
 # workspace.yml — Manifest aller Repos im <WORKSPACE_NAME>-Workspace
 # Wird von scripts/workspace_check.sh und workspace_status.sh geparst.
 
+workspace:
+  name: <WORKSPACE_NAME>
+  version: "0.1.0-skeleton"
+  parent_dir: ".."
+
 repos:
   - name: <META_REPO_NAME>
+    path: "../<META_REPO_NAME>"
     role: meta
-    path: .
+    description: "Workspace-Meta-Repo: Doku, Agentenregeln, OpenCode-Config, Workspace-Manifest, Scripts"
+    checks:
+      - path_exists
+      - is_git_repo
+      - has_readme
+      - has_workspace_yml
+
   - name: <SIBLING_1>
-    role: sibling
-    path: ../<SIBLING_1>
+    path: "../<SIBLING_1>"
+    role: <SIBLING_1_ROLE>
+    description: "<SIBLING_1_DESCRIPTION>"
+    checks:
+      - path_exists
+      - is_git_repo
+      - has_readme
+      - has_agents_md
+
   - name: <SIBLING_2>
-    role: sibling
-    path: ../<SIBLING_2>
-...
+    path: "../<SIBLING_2>"
+    role: <SIBLING_2_ROLE>
+    description: "<SIBLING_2_DESCRIPTION>"
+    checks:
+      - path_exists
+      - is_git_repo
+      - has_readme
+      - has_agents_md
+
+  # ... weitere Siblings nach dem gleichen Muster
 ```
+
+**Checks-Legende:**
+- `path_exists` — der Pfad existiert
+- `is_git_repo` — Verzeichnis ist ein Git-Repo (`<PATH>/.git/` vorhanden)
+- `has_readme` — `<PATH>/README.md` vorhanden
+- `has_agents_md` — `<PATH>/AGENTS.md` vorhanden
+- `has_workspace_yml` — `<PATH>/workspace.yml` vorhanden (nur Meta-Repo)
 
 ---
 

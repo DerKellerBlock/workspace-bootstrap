@@ -51,6 +51,45 @@ task:
   - update-docs
   - retrospect-iteration
   - explain-location
+permission:
+  edit: deny
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "ls -la*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "python3 -m json.tool *": allow
+    "bash -n *": allow
+    "<PROJECT_SPECIFIC_BASH_ALLOW>": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  task:
+    "*": deny
+    inspect-project: allow
+    plan-change: allow
+    review-plan-blindspots: allow
+    implement-change: allow
+    validate-project: allow
+    review-diff: allow
+    update-docs: allow
+    retrospect-iteration: allow
+    explain-location: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
 ---
 ```
 
@@ -112,6 +151,32 @@ mode: subagent
 model: ollama-cloud/deepseek-v4-pro
 steps: 70
 edit: deny
+permission:
+  edit: deny
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "python3 -m json.tool *": allow
+    "bash -n *": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
 ---
 ```
 
@@ -149,6 +214,32 @@ mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 45
 edit: deny
+permission:
+  edit: deny
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "python3 -m json.tool *": allow
+    "bash -n *": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
 ---
 ```
 
@@ -184,6 +275,32 @@ mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 30
 edit: deny
+permission:
+  edit: deny
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "python3 -m json.tool *": allow
+    "bash -n *": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
 ---
 ```
 
@@ -221,6 +338,33 @@ mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 120
 edit: allow
+permission:
+  edit: allow
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "python3 -m json.tool *": allow
+    "bash -n *": allow
+    "<PROJECT_SPECIFIC_BASH_ALLOW>": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
 ---
 ```
 
@@ -262,6 +406,32 @@ mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 30
 edit: deny
+permission:
+  edit: deny
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "python3 -m json.tool *": allow
+    "bash -n *": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
 ---
 ```
 
@@ -300,6 +470,32 @@ mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 45
 edit: deny
+permission:
+  edit: deny
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "python3 -m json.tool *": allow
+    "bash -n *": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
 ---
 ```
 
@@ -335,6 +531,33 @@ mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 60
 edit: allow
+permission:
+  edit: allow
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "python3 -m json.tool *": allow
+    "bash -n *": allow
+    "<PROJECT_SPECIFIC_BASH_ALLOW>": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
 ---
 ```
 
@@ -354,7 +577,7 @@ Du bist der Update-Docs-Subagent. Du aktualisierst die Doku nach Abschluss einer
 
 - KEINE Code-Edits. Nur Doku.
 - KEINE erfundenen Inhalte — du darfst nur dokumentieren, was in der Iteration passiert ist.
--KEINE Commits, außer der Orchestrator autorisiert es explizit.
+- KEINE Commits, außer der Orchestrator autorisiert es explizit.
 ```
 
 ---
@@ -370,6 +593,33 @@ mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 45
 edit: allow
+permission:
+  edit: allow
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "python3 -m json.tool *": allow
+    "bash -n *": allow
+    "<PROJECT_SPECIFIC_BASH_ALLOW>": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
 ---
 ```
 
@@ -412,6 +662,33 @@ mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 60
 edit: allow
+permission:
+  edit: allow
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "python3 -m json.tool *": allow
+    "bash -n *": allow
+    "<PROJECT_SPECIFIC_BASH_ALLOW>": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
 ---
 ```
 
