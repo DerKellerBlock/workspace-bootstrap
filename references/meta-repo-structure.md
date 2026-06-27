@@ -211,6 +211,15 @@ Dieses Dokument koordiniert die Arbeit im <WORKSPACE_NAME>-Workspace. Es wird vo
 
 <WORKSTREAM_PURPOSE_TABLE>
 
+Beispiel-Tabelle (anpassen an Workspace):
+
+| Workstream | Repository | Primary Focus | Key Docs |
+|------------|-----------|---------------|----------|
+| Meta / Docs | `<META_REPO_NAME>/` | Workspace rules, documentation, plans, validation, OpenCode config | `docs/README.md`, `docs/ai-rules.md` |
+| `<SIBLING_1>` | `<SIBLING_1>/` | `<SIBLING_1_PURPOSE>` | `<SIBLING_1>/AGENTS.md` |
+| `<SIBLING_2>` | `<SIBLING_2>/` | `<SIBLING_2_PURPOSE>` | `<SIBLING_2>/AGENTS.md` |
+| ... | ... | ... | ... |
+
 ## Cross-Coordination
 
 - Jedes Sibling-Repo hat ein eigenes `AGENTS.md` mit seinem Workstream-Fokus.

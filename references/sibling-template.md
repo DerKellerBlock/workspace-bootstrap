@@ -469,6 +469,12 @@ verwandten Schutzrechte an diesem Werk ausdrücklich verzichtet.
 
 (Für eine streng gültige CC0-Lizenz-Datei unbedingt den offiziellen Volltext kopieren.)
 
+**Copy-Paste-Quelle (offizieller CC0-Volltext):**
+```bash
+curl -s https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt > LICENSE
+```
+Oder per Webfetch: https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt
+
 ---
 
 ## 10. .gitignore Template

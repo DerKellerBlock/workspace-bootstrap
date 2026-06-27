@@ -10,6 +10,19 @@ Platzhalter:
 
 ---
 
+## Voraussetzungen
+
+`workspace_check.sh` und `workspace_status.sh` versuchen, `workspace.yml` mit PyYAML (`import yaml`) zu parsen. Falls PyYAML nicht installiert ist, fallen beide Skripte automatisch auf das Fallback-Manifest (`FALLBACK_REPOS`) zurück, das hardcodierte Repos-Einträge enthält.
+
+**Optionale Installation:**
+```bash
+pip3 install pyyaml
+```
+
+Ohne PyYAML funktionieren die Skripte, aber das Fallback-Manifest muss dann manuell gepflegt werden (bei neuen Siblings ergänzt werden).
+
+---
+
 ## 1. workspace_check.sh
 
 ```bash
