@@ -210,6 +210,26 @@ Read these when you need the actual templates:
 - Do NOT invent project-specific standards — ask the user.
 - Split Phase B into multiple subagent runs if 4+ siblings (max ~2 new repos per run).
 - Always validate with `workspace_check.sh` at the end — it must PASS.
+- **Task-Permission-Namen MUessen mit den echten Subagent-Dateinamen uebereinstimmen.** In `permission.task` der `orchestrator.md` (und jedes Primary-Agenten) sind allow-Regeln mit dem **vollen Subagent-Namen** (Dateiname ohne `.md`, z.B. `plan-change`) oder mit **Wildcard-Patterns** (z.B. `plan-*`) zu notieren. Abgekuerzte Namen wie `plan` matchen via OpenCode-Pattern-Matching NICHT den Subagent `plan-change` → die `*: deny`-Regel gewinnt ("last matching rule wins") → der Orchestrator kann keine Subagents aufrufen, der gesamte Workflow ist gelaehmt. Der Check `check_opencode_agent_task_permissions` in `workspace_check.sh` validiert diese Bedingung automatisch. Siehe `references/workspace-scripts.md`.
 - Mark uncertain items as [unverified] in explain-location.
 - Date + Topic-Slug must be identical across Plan, Retrospective, Explanation.
 - Keep the Context-Window small: only load the active subproject's AGENTS.md + docs/ai/, not all repos.
+
+## Lessons Learned aus realen Workspace-Setups
+
+### video-blog Setup (2026-06-27): Abgekuerzte Task-Permission-Namen
+
+**Symptom:** Nach dem Bootstrap konnte der Orchestrator keine Subagents mehr aufrufen — alle Task-Tool-Aufrufe wurden blockiert. Der Orchestrator-Agent behauptete, OpenCode haette automatisch `*:deny` hinzugefuegt (Issue #33223 / `deriveSubagentSessionPermission`) und forderte aenderungen an der globalen Config `~/.config/opencode/opencode.json`.
+
+**Tatsaechliche Ursache:** In der erzeugten `orchestrator.md` standen abgekuerzte Task-Permission-Namen (`docs`, `inspect`, `plan`, `implement`, `review`, `validate`, `explain`) statt der vollen Subagent-Namen (`update-docs`, `inspect-project`, `plan-change`, `implement-change`, `review-diff`/`review-plan-blindspots`, `validate-project`, `explain-location`). Keine allow-Regel matchte je einen echten Subagent-Namen → `*:deny` gewann.
+
+**These des Orchestrator-Agents:** FALSCH. Es gibt keinen OpenCode-Bug, der auto-`*:deny` hinzufuegt. Die `*:deny`-Regel stand wortwoertlich in der eigenen Agent-Datei. Die offizielle Doku (`opencode.ai/docs/agents#task-permissions`, `opencode.ai/docs/permissions`) bestaetigt: Pattern-Matching ist literal, "last matching rule wins", kein Auto-Deny-Mechanismus.
+
+**Fix:** (a) `orchestrator.md` `task:`-Sektion mit vollen Subagent-Namen als allow-Regeln. (b) Redundante `agent.orchestrator.permission.task` in `opencode.json` entfernt (Agent-Markdown-Datei ist Quelle der Wahrheit). (c) `workspace_check.sh` um `check_opencode_agent_task_permissions()` erweitert, der diese Fehlerklasse zukuenftig automatisch abfaengt — sowohl "nicht gematchter Subagent" als auch "abgekuerzter Name als Fruehwarnung".
+
+**Prevention im Skill:** Das Template `references/agent-templates.md` war bereits korrekt (volle Namen), aber es gab keinen validierenden Check. Der Check ist nun Teil des `workspace-scripts.md`-Templates und der Live `workspace_check.sh`. Zukuenftige Bootcasts werden diese Fehlerklasse automatisch beim `workspace_check.sh`-PASS-Test abfangen.
+
+**Referenzen:**
+- Live-Fix-Commit im video-blog: `.opencode/agents/orchestrator.md`, `.opencode/opencode.json`, `scripts/workspace_check.sh`
+- OpenCode-Doku: https://opencode.ai/docs/agents#task-permissions, https://opencode.ai/docs/permissions
+- Skill-Update: `references/workspace-scripts.md` (Template), `references/agent-templates.md` (Hinweis), diese Sektion.

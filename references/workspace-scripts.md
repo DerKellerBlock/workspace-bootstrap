@@ -203,6 +203,103 @@ check_scripts_syntax() {
   return 0
 }
 
+# Prueft, dass jeder Primary-Agent (.opencode/agents/*.md mit mode: primary)
+# eine permission.task-Sektion hat und deren allow-Regeln gegen die echten
+# Subagent-Dateinamen (Dateiname ohne .md) matchen. Wildcards via fnmatch.
+#
+# Hintergrund: allow-Regeln muessen den vollen Subagent-Namen (z.B.
+# "plan-change") oder ein passendes Wildcard-Pattern (z.B. "plan-*")
+# enthalten. Abgekuerzte Namen wie "plan" matchen NICHT den Subagent
+# "plan-change" -> *:deny gewinnt -> Task-Aufrufe werden geblockt und
+# der Orchestrator kann keine Subagents mehr aufrufen.
+# Vgl. Live-Fix 2026-06-27 im video-blog Workspace (Fehlerklasse:
+# abgekuerzte Task-Permission-Namen).
+# OpenCode-Doku: https://opencode.ai/docs/agents#task-permissions
+# ("last matching rule wins").
+check_opencode_agent_task_permissions() {
+  local agents_dir="$META_DIR/.opencode/agents"
+  [[ -d "$agents_dir" ]] || return 0
+
+  local out
+  out="$(python3 - "$agents_dir" <<'PYCHECK'
+import sys, re, fnmatch
+from pathlib import Path
+
+agents_dir = Path(sys.argv[1])
+
+def parse_frontmatter(path):
+    txt = path.read_text()
+    m = re.match(r"^---\n(.*?)\n---\n", txt, re.DOTALL)
+    if not m:
+        return None
+    fm = m.group(1)
+    in_task = False
+    task_rules = {}
+    mode = None
+    task_indent = None
+    for line in fm.splitlines():
+        if re.match(r"^mode:\s*primary\s*$", line):
+            mode = "primary"
+            continue
+        mt = re.match(r"^(\s*)task:\s*$", line)
+        if mt:
+            in_task = True
+            task_indent = len(mt.group(1))
+            continue
+        if in_task:
+            m = re.match(r"^(\s*)(\S.*)$", line)
+            if not m:
+                continue
+            indent = len(m.group(1))
+            if indent <= task_indent:
+                in_task = False
+                continue
+            kv = re.match(r"^\s+([^:]+):\s*(\S+)\s*$", line)
+            if kv:
+                key = kv.group(1).strip().strip("\"'")
+                action = kv.group(2).strip().strip("\"'")
+                task_rules[key] = action
+    return {"mode": mode, "task_rules": task_rules}
+
+all_files = sorted(f for f in agents_dir.glob("*.md"))
+real_subagents = []
+primary_agents = []
+for f in all_files:
+    fm = parse_frontmatter(f)
+    if fm is None:
+        continue
+    if fm["mode"] == "primary":
+        primary_agents.append((f, fm))
+    else:
+        real_subagents.append(f.stem)
+
+for f, fm in primary_agents:
+    rules = fm.get("task_rules", {})
+    if not rules:
+        print(f"[{f.name}] hat keine permission.task-Sektion - Task-Tool-Aufrufe ohne eigene Regeln greifen auf globale Permission zurueck; empfohlen wird eine explizite Default-Deny + allow-Liste.")
+        continue
+    allowed_patterns = [p for p, a in rules.items() if a == "allow"]
+    missing = [s for s in real_subagents
+               if not any(fnmatch.fnmatchcase(s, pat) for pat in allowed_patterns)]
+    for s in missing:
+        print(f"[{f.name}] task-permission allow-Regeln matchen NICHT den Subagent '{s}'. Erlaubte Patterns: {', '.join(allowed_patterns) or '(keine)'}. Wirkung: *:deny gewinnt fuer diesen Subagent.")
+    suspicious = [p for p in allowed_patterns
+                  if "-" not in p and "*" not in p and "?" not in p and len(p) <= 8]
+    for p in suspicious:
+        print(f"[{f.name}] task-permission allow-Regel '{p}' sieht abgekuerzt aus (kein '-' und kein Wildcard, <=8 Zeichen). Subagent-Dateinamen sind i.d.R. <name>-<rolle>; allow-Regeln muessen den vollen Namen oder ein Wildcard-Pattern wie '<name>-*' enthalten.")
+PYCHECK
+)"
+
+  if [[ -n "$out" ]]; then
+    while IFS= read -r line; do
+      [[ -z "$line" ]] && continue
+      FAILURES+=("$line")
+    done <<< "$out"
+  else
+    echo "OK: opencode agent task-permissions match subagent files"
+  fi
+}
+
 # --- Alle Repos iterieren ---
 iter_repos_python() {
   python3 -c "
@@ -228,6 +325,7 @@ done < <(iter_repos_python)
 
 check_opencode_json || true
 check_scripts_syntax || true
+check_opencode_agent_task_permissions || true
 
 # --- Ergebnis ausgeben ---
 if (( ${#FAILURES[@]} == 0 )); then
@@ -244,6 +342,9 @@ fi
 
 ### Hinweise zu `workspace_check.sh`
 
+- **`check_opencode_agent_task_permissions`** ist ein **zwingend erforderlicher Check** gegen eine Fehlerklasse, die den gesamten Subagent-gesteuerten Workflow lahmlegt: erlaubte Task-Regeln muessen den **vollen Subagent-Namen** (z.B. `plan-change`) oder ein **Wildcard-Pattern** (z.B. `plan-*`) enthalten. Abgekuerzte Namen wie `plan` matchen via OpenCode-Pattern-Matching NICHT den Subagent `plan-change` → die `*: deny`-Regel gewinnt ("last matching rule wins", OpenCode-Doku `docs/agents#task-permissions`) → Task-Tool-Aufrufe werden geblockt. Der Check validiert zwei Bedingungen:
+    1. Jeder echte Subagent-Dateiname wird von mind. einer allow-Regel gematcht (Wildcard-aware via `fnmatch`).
+    2. Allow-Regeln ohne `-` und ohne Wildcard und ≤8 Zeichen werden als WARN markiert (Frühwarnung für abgekürzte Namen).
 - `SIBLING_ALLOWED_ENTRIES` ist eine **Phase-B-only Constraint**. Sobald Siblings echte Content-Dateien erhalten (Content-Phase), muss diese Liste erweitert oder der Check ganz entfernt werden. Im Setup-Plan als Known-Issue dokumentieren.
 - `workspace.yml` muss als YAML geparst werden können. Fallback ist das inline-Python-Manifest `FALLBACK_REPOS`.
 - Exit-Codes sind verbindlich: `0` = PASS, `1` = FAIL.
