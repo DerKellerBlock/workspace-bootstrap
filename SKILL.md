@@ -1,0 +1,215 @@
+---
+name: workspace-bootstrap
+description: Bootstrap a new multi-repo workspace with meta-repo, sibling repos, OpenCode agent config, full docs/ai trees, workspace validation scripts, and the complete learning feedback loop (plan, review, implement, validate, review-diff, update-docs, retrospect, explain-location). Use this skill whenever the user wants to set up a new project, create a new workspace, bootstrap a repo structure, scaffold a multi-repo setup, or build a project analogous to an existing one. Trigger on phrases like "neues Projekt aufsetzen", "workspace einrichten", "analog zu <projekt>", "multi-repo setup", "scaffold a new project", "create a workspace", "set up a new project like <existing>", "bootstrap a workspace", "neuen Workspace anlegen", "Projekt-Struktur erstellen", "Agent-freundliches Projekt aufsetzen", or any request involving creating a structured project workspace with multiple repos or subprojects. Even if the user doesn't explicitly say "workspace" or "bootstrap", trigger when they describe wanting a new project with multiple subprojects, agent docs, or a structure analogous to an existing project.
+---
+
+# Workspace Bootstrap
+
+## What This Skill Does
+
+Sets up a new multi-repo workspace following a proven pattern:
+- **Meta-Repo** for workspace coordination (OpenCode config, agents, workspace.yml, validation scripts, workspace-level docs)
+- **Sibling-Repos** with own Git for each subproject (AGENTS.md, full docs/ai/ tree, docs/superpowers/, project-specific docs)
+- **Learning Feedback Loop** as the workflow: plan -> review-blindspots -> implement -> validate -> review-diff -> update-docs -> retrospect -> explain-location
+- **Context-Window small** by loading only the active subproject's AGENTS.md + docs/ai/, not all repos at once
+
+This pattern keeps agents focused, documentation discoverable, and changes small and reviewable. It has been proven in two reference projects:
+- Multi-Repo-Orchestrierung: `wecouple_projekt/wecouple/` (meta-repo + 4 sibling repos)
+- Docs-Dichte + Learning Loop: `nak-hopper-game/docs/` (full docs/ai/ tree per subproject)
+
+## When To Use
+
+Trigger whenever the user describes wanting to create a new project/workspace with:
+- Multiple subprojects/repos
+- Agent-friendly documentation
+- A structure analogous to an existing project
+- OpenCode agent configuration
+- Workspace validation scripts
+
+Common trigger phrases (in German or English):
+- "neues Projekt aufsetzen" / "workspace einrichten" / "analog zu <vorbild>"
+- "set up a new project" / "create a workspace" / "bootstrap a workspace"
+- "multi-repo setup" / "scaffold a new project" / "project structure"
+
+## Interview Phase — Ask Before Building
+
+Before creating anything, interview the user. The skill is fully flexible — it adapts to any project type, not just specific domains. Collect these answers:
+
+### Required Questions
+1. **Workspace name** — e.g. "video-blog", "podcast-blog", "my-startup"
+2. **Parent directory** — where the workspace lives, e.g. `/Users/noahk/Documents/work/`
+3. **Meta-Repo name** — usually same as workspace, or "meta", "workspace", "<name>"
+4. **Sibling-Repos** — list of name + purpose for each subproject
+5. **Vorbildprojekt(e)** — existing projects to reference for structure (if any)
+6. **Tool-Stack** — what tools/tech the workspace is about (e.g. Godot, Flutter/NestJS, DaVinci/OBS, Python/Data, etc.)
+
+### Optional Questions (ask if relevant)
+7. **Lizenzen** per sibling — MIT, CC0, proprietary, etc. Default: ask if unsure.
+8. **MCP-Server** to activate — ElevenLabs, Meshy, GoPeak, none. Default: none in Phase 1.
+9. **Asset-Repo** with large binary files? -> Git-LFS setup needed.
+10. **Naming-Collision** risk? — e.g. `scripts/` sibling vs `meta/scripts/`. Document if yes.
+11. **Content-QA-Checkliste** — what replaces automated tests? (e.g. for Godot: GUT tests; for video: ffprobe checks; for web: build/lint; for docs: link checker). Define the project-specific QA checklist.
+12. **Project-specific standards** for the orchestrator prompt — e.g. Music/SFX sources + license-tracking, code conventions, API standards. Anything the orchestrator must enforce.
+13. **Skills/MCPs** to activate now vs later (Phase 2).
+
+### Existing-Repo Check
+14. Do any siblings already exist with their own `.git/`? If yes: do NOT destroy, only extend. Note their current files (README, LICENSE, etc.) to preserve.
+
+### Pattern Type (fully flexible)
+15. **Which pattern?** The skill supports:
+    - (a) **Meta-Repo + Siblings** (wecouple/video-blog style) — meta-repo for coordination, siblings with own Git
+    - (b) **Monorepo with workspace docs** — single Git repo, but docs/ai/ tree per module
+    - (c) **Plugin-Workspace** — meta-repo + plugin repos with shared conventions
+    - (d) **Custom** — describe your pattern
+
+    For v1, this skill fully implements pattern (a). Patterns (b)-(d) are extension points — adapt the workflow accordingly.
+
+## Workflow — The Learning Feedback Loop
+
+The workflow follows the same loop proven in nak-hopper-game: plan -> review-blindspots -> implement -> validate -> review-diff -> update-docs -> retrospect -> explain-location. Each step delegates to a subagent.
+
+### Phase A: Meta-Repo Skeleton + Setup Plan
+
+**Goal:** Create ONLY the meta-repo + write the detailed plan. No siblings yet.
+
+1. If vorbild project(s) exist: read their structure (`.opencode/`, `AGENTS.md`, `workspace.yml`, `docs/ai/`, `scripts/`) to understand the pattern.
+2. Create meta-repo skeleton — see `references/meta-repo-structure.md` for the complete file tree and content templates.
+3. Git init + initial commit in meta-repo.
+4. Write the setup plan to `meta/docs/superpowers/plans/YYYY-MM-DD-<workspace-name>-setup-plan.md` — see `references/plan-template.md`.
+   - The plan must cover Phase B (each sibling), Phase C (validation), Phase D (first workflow, not yet executed)
+   - The plan must list open questions for the user (from the Interview Phase that weren't answered yet)
+
+**Why plan first?** Because "plans first" is the core convention — no code/content in siblings without an approved plan. This prevents premature scaffolding and ensures the user controls what gets built.
+
+### Blind-Spot Review
+
+Delegate the plan to a `review-plan-blindspots` subagent. The reviewer checks for:
+- `workspace_check.sh` behavior before Phase B (expected FAILs — must be documented as expected)
+- `workspace_status.sh` path resolution (no broken paths like `/.../meta/../assets`)
+- `check_sibling_only_readme_agents` skeleton-constraint (must be documented as Phase-B-only)
+- Missing subagents (e.g. `read-project-docs` — is one needed?)
+- Content-QA mechanism (what replaces automated tests for this project type?)
+- Naming collisions (document if relevant)
+- License decisions (per sibling)
+- Git-LFS decisions (if asset-repo)
+- Large-file handling
+- MCP activation timing
+
+Incorporate all critical/mittlere findings into the plan before presenting to the user.
+
+**Why review before implementing?** Because blind-spot review catches issues that would otherwise surface during validation — saving rework. The 4 critical hints caught in the video-blog setup would have cost 3 extra subagent runs without pre-review.
+
+### User Freigabe
+
+Present the plan + all open questions to the user. Wait for answers. Update the plan with the user's decisions. Do NOT proceed to Phase B without explicit user approval.
+
+### Phase B: Sibling-Repos
+
+**Goal:** Create/extend all sibling repos + update meta-repo.
+
+For each sibling (see `references/sibling-template.md`):
+1. If existing: do NOT `git init`, only extend. Preserve existing files (README, LICENSE, .git).
+2. If new: `git init`
+3. Create `AGENTS.md` from the sibling template (with AI Agent Onboarding, Decisions hint, Naming Collision Note if applicable)
+4. Create full `docs/ai/` tree (10 files: README, project-context, architecture, best-practices, decisions, known-issues, fixes, validation, changelog, handoffs/.gitkeep)
+5. Create `docs/superpowers/` (specs/, plans/, explanations/, retrospectives/ — each with .gitkeep)
+6. Create `docs/decisions/.gitkeep`
+7. Create project-specific docs (`docs/product/`, `docs/technical/` — depending on project type)
+8. Create `README.md`, `LICENSE` (per user decision), `.gitignore`
+9. If asset-repo: `.gitattributes` for Git-LFS, `license-tracking.md` if applicable
+10. Git commit per sibling
+
+Then update meta-repo:
+- `workspace.yml` with `is_git_repo` check for all siblings
+- `workspace_status.sh` path fix (`resolve_path()` with `cd + pwd`, not raw `../`)
+- `workspace_check.sh` skeleton-constraint comment + allowed-list for sibling top-level entries
+- `.opencode/opencode.json` MCP block (if user approved MCPs)
+- `.opencode/agents/orchestrator.md` project-specific standards section
+- `AGENTS.md` Setup-vs-Content-Plan clarification + Sibling-Template refinement
+- `docs/ai/validation.md` Content-QA-Checkliste (project-specific, replaces test-godot-gut)
+- `docs/ai/project-context.md` Phase B completed
+- `docs/ai/changelog.md` Phase B entry
+- `README.md` siblings marked as existing
+- Git commit meta-repo
+
+**Critical: Split Phase B into multiple subagent runs if 4+ siblings.** A single subagent with 120 steps cannot create 4+ repos with 20+ files each. Rule of thumb: max 2 new repos per subagent run. This was learned the hard way in the video-blog setup — two subagent runs returned empty because of context overflow.
+
+### Validate
+
+Run `./scripts/workspace_check.sh` from the meta-repo — must PASS (exit 0). Run `./scripts/workspace_status.sh` — all repos must show exists=yes, git=yes. Check all repos are clean (`git status --short` empty).
+
+Also validate:
+- `bash -n scripts/*.sh` — syntax
+- `python3 -m json.tool .opencode/opencode.json` — JSON valid
+- All repos have `git log --oneline -1` showing a commit
+
+### Review-Diff
+
+Delegate to `review-diff` subagent. Check for:
+- Missing files (changelog.md, decisions/.gitkeep, etc. — compare against docs/ai/README.md which lists them)
+- Broken markdown links (../meta/..., ../../assets/... — verify targets exist)
+- Inconsistencies between siblings (AGENTS.md template, docs/ai/ tree completeness)
+- License consistency
+- workspace_check.sh allowed-list completeness (does it cover all sibling top-level entries?)
+- Skeleton-constraint documentation (is it clear this is Phase-B-only?)
+
+Fix all mittlere/kritische findings with another `implement-change` run.
+
+### Update-Docs
+
+Update in meta-repo:
+- `docs/ai/project-context.md` — Phase B completed, review-fixes documented
+- `docs/ai/changelog.md` — Phase B entry + review-fix entry
+- `docs/ai/known-issues.md` — skeleton-state, known TODOs
+- `docs/ai/fixes.md` — each review-fix as a problem/fix/status entry
+
+### Retrospect
+
+Create `meta/docs/superpowers/retrospectives/YYYY-MM-DD-<workspace-name>-setup-retro.md`:
+- What was the goal?
+- What went well?
+- What was surprising / didn't go well?
+- Lessons Learned (concrete, not generic)
+- What to do differently next time
+- Follow-up candidates
+- Unsicherheiten / open points
+- References to Plan + Explanation
+
+**Why retrospect?** Because each workspace setup reveals project-specific learnings that make the next setup faster. The video-blog setup revealed the "max 2 repos per subagent run" rule and the "workspace_check.sh is the most valuable Phase A output" insight.
+
+### Explain-Location
+
+Create `meta/docs/superpowers/explanations/YYYY-MM-DD-<workspace-name>-setup-location.md`:
+- What was changed (summary)
+- Workspace layout (tree diagram)
+- Where to find each component (meta-repo, siblings, OpenCode config, scripts, docs)
+- How to use workspace scripts (commands, expected output)
+- How the Learning Feedback Loop works (the 8-step cycle)
+- Content-QA-Checkliste (where, how to use)
+- Project-specific standards (where documented, how enforced)
+- Verifizierte vs. [unverified] Punkte (mark clearly)
+- Next steps for the user
+
+**Why explain-location?** Because the user is a beginner in the workspace pattern. They need to understand where things are and how to navigate. This is not optional — it's the closing step of the loop.
+
+## Reference Files
+
+Read these when you need the actual templates:
+
+- `references/meta-repo-structure.md` — Complete meta-repo file tree with content templates for every file. Read this when creating the meta-repo skeleton in Phase A.
+- `references/sibling-template.md` — Sibling AGENTS.md template, full docs/ai/ tree, docs/superpowers/ structure, README/LICENSE/.gitignore templates. Read this when creating sibling repos in Phase B.
+- `references/workspace-scripts.md` — workspace_check.sh + workspace_status.sh templates (generic, adaptable to any workspace). Read this when creating the scripts in Phase A.
+- `references/agent-templates.md` — 10 agent .md files (orchestrator + 9 subagents) with frontmatter, model assignments, permissions. Read this when creating `.opencode/agents/` in Phase A.
+- `references/plan-template.md` — Setup plan structure template. Read this when writing the plan in Phase A.
+
+## Critical Rules
+
+- Do NOT destroy existing repos' `.git/` — only extend.
+- Do NOT create code/content in siblings without an approved plan.
+- Do NOT activate MCPs the user didn't approve.
+- Do NOT invent project-specific standards — ask the user.
+- Split Phase B into multiple subagent runs if 4+ siblings (max ~2 new repos per run).
+- Always validate with `workspace_check.sh` at the end — it must PASS.
+- Mark uncertain items as [unverified] in explain-location.
+- Date + Topic-Slug must be identical across Plan, Retrospective, Explanation.
+- Keep the Context-Window small: only load the active subproject's AGENTS.md + docs/ai/, not all repos.
