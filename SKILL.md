@@ -64,14 +64,29 @@ Before creating anything, interview the user. The skill is fully flexible — it
     If the answer matches a row, the skill uses the matching template from `references/testing-strategy-templates.md` to fill the Content-QA-Checkliste and the subagent test-runner config. If the answer is `other` or doesn't match, run a `websearch` for "<tool-stack> testing strategy <current-year> best practices", summarize the top-3 results, build a custom template following the `other-custom` skeleton in the reference file, and present it to the user for approval before writing `docs/ai/validation.md`.
 
     If different siblings have different project types (e.g. `assets/` is video-content, `scripts/` is cli-tool), capture a per-sibling project type here so each sibling's `docs/ai/validation.md` gets its own checklist in Phase B.
-12. **Project-specific standards** for the orchestrator prompt — e.g. Music/SFX sources + license-tracking, code conventions, API standards. Anything the orchestrator must enforce.
-13. **Skills/MCPs** to activate now vs later (Phase 2).
+12. **Security-Risiken** — which risk signals apply to this workspace? This is MANDATORY (the `security-review` subagent is always booted, it is a fixed workflow step). Ask the user which signals apply (multi-select):
+    - User authentication, user data, PII
+    - Payments, financial data, PCI scope
+    - Healthcare, HIPAA, medical data
+    - Public-facing (web/mobile, anyone can sign up)
+    - Multi-tenant isolation
+    - Competitive games, leaderboards, anti-cheat
+    - Third-party API integrations
+    - Open-source distribution (license compatibility)
+    - Children's apps (COPPA)
+    - AI/LLM prompts (prompt-injection risk)
+    - None of the above (still boot the subagent — universal baseline: gitleaks + semgrep + SCA)
+
+    Based on the project type (from Question 11) AND the selected risk signals, the skill picks the matching security template from `references/security-review-templates.md` and adds the risk-signal-specific add-on checks. If no template matches or the user requests a custom approach: run `websearch` for "<tool-stack> security review checklist <current-year> best practices", summarize top-3 results, build a custom template following the `other-custom` skeleton in the reference file, present to user for approval before writing `docs/ai/security.md`.
+
+13. **Project-specific standards** for the orchestrator prompt — e.g. Music/SFX sources + license-tracking, code conventions, API standards. Anything the orchestrator must enforce.
+14. **Skills/MCPs** to activate now vs later (Phase 2).
 
 ### Existing-Repo Check
-14. Do any siblings already exist with their own `.git/`? If yes: do NOT destroy, only extend. Note their current files (README, LICENSE, etc.) to preserve.
+15. Do any siblings already exist with their own `.git/`? If yes: do NOT destroy, only extend. Note their current files (README, LICENSE, etc.) to preserve.
 
 ### Pattern Type (fully flexible)
-15. **Which pattern?** The skill supports:
+16. **Which pattern?** The skill supports:
     - (a) **Meta-Repo + Siblings** (wecouple/video-blog style) — meta-repo for coordination, siblings with own Git
     - (b) **Monorepo with workspace docs** — single Git repo, but docs/ai/ tree per module
     - (c) **Plugin-Workspace** — meta-repo + plugin repos with shared conventions
@@ -123,6 +138,38 @@ The workflow follows the same loop proven in nak-hopper-game: plan -> review-bli
 **Why websearch?** Because testing best practices evolve (e.g. Flutter `flutter_driver` was deprecated in March 2026; Pact v4 added gRPC support). A static template in this skill would go stale. The Decision Tree in the reference file covers the common cases; websearch covers the long tail and refreshes the common cases when they drift.
 
 **Why ask the user first?** Because guessing the project type from the Tool-Stack answer is brittle. A workspace might have a Godot game (`game-godot`), a NestJS backend (`api-backend`), and a Flutter mobile app (`mobile-app`) — three different testing strategies, one per sibling. The user knows which siblings exist; the skill doesn't until Phase B.
+
+### Security-Review Integration
+
+**Goal:** Fill `<SECURITY_CHECKLIST>` in `docs/ai/security.md` (new file) and configure the `security-review` subagent (always booted, fixed workflow step) — based on the user's project-type (Question 11) AND risk-signal answers (Question 12).
+
+**When:** Phase A, after the Testing-Strategy Integration, before the plan is written. The plan must reference the chosen security profile.
+
+**Procedure:**
+
+1. Read `references/security-review-templates.md` — it contains the Decision Tree, the universal security baseline (gitleaks + semgrep + SCA + license compliance), a risk rubric (which add-on checks apply to which risk signals), and one template per supported project type.
+2. Match the user's project-type answer (from Question 11 — reused for security) against the Decision Tree table.
+3. If a row matches:
+   - Copy the "Security-Checkliste" block from the matching section into `docs/ai/security.md` (new file, replacing `<SECURITY_CHECKLIST>`).
+   - Copy the "Subagent instructions" block into `security-review.md` body (see `references/agent-templates.md`).
+   - Copy the "Runner commands" entries into `<PROJECT_SECURITY_BASH_ALLOW>` in `security-review.md`.
+   - Add the risk-signal-specific add-on checks from the risk rubric based on the user's Question 12 answers (e.g. BOLA regression tests for "user data", cert pinning tests for "mobile-app + public-facing", anti-cheat checks for "competitive games").
+4. If no row matches, or the answer is `other`, or the user explicitly requests a custom approach:
+   - Run `websearch` with query: `<tool-stack> security review checklist <current-year> best practices`. Use the livecrawl `fallback` mode.
+   - Read the top 3 results.
+   - Summarize: which threat categories apply, which tools are standard, which gotchas exist, which scanner commands are needed.
+   - Build a custom template following the `other-custom` skeleton in the reference file.
+   - Cite the websearch sources in the template.
+   - Present the custom template to the user for approval before writing `docs/ai/security.md`.
+5. If different siblings have different project types: the meta-repo `docs/ai/security.md` holds the universal baseline + the dominant project type; each sibling gets its own `docs/ai/security.md` in Phase B with its type-specific checklist.
+6. Document the chosen security profile in the setup plan (the `security-review` subagent runs after `validate` and before `review-diff` on every feature cycle).
+7. The `security-review.md` subagent file is ALWAYS created in `.opencode/agents/` — security review is a fixed workflow step, not optional.
+
+**Why websearch?** Because security best practices and OWASP lists evolve (e.g. OWASP Top 10 2025 added new categories; OWASP API Top 10 2023 is still current but 2026 is in draft; new tool categories like `mobilepkg` for mobile binary scanning emerge). A static template would go stale.
+
+**Why always boot the subagent?** Because the universal baseline (gitleaks + semgrep + SCA) catches the most common, cheapest-to-fix issues for every project type. Skipping the subagent for "non-security-critical" projects means a committed API key reaches production. The project-type-specific add-ons (BOLA tests, MobSF, anti-cheat) scale the depth — the baseline always runs.
+
+**Why a fixed workflow step (not optional)?** Because security findings discovered late in a release cycle cost 10-100x more to fix than findings caught at PR time. Running the `security-review` subagent between `validate` and `review-diff` catches regressions before they reach the diff review, so the reviewer doesn't waste cycles on security issues that the scanner already found.
 
 ### Blind-Spot Review
 
@@ -186,6 +233,20 @@ Also validate:
 - `python3 -m json.tool .opencode/opencode.json` — JSON valid
 - All repos have `git log --oneline -1` showing a commit
 
+### Security-Review
+
+Delegate to the `security-review` subagent (always available — fixed workflow step, always booted). The subagent reads `docs/ai/security.md` of the active subproject, runs the universal baseline (gitleaks, semgrep, SCA) and the project-type-specific checks, then reports findings.
+
+The subagent:
+- Runs scanners in the order: secrets -> SAST -> SCA -> project-type-specific -> DAST (only if diff is auth/routing/input-relevant).
+- Reports each finding with: severity, file, line, tool, short description.
+- Skips a check with `[skip: <reason>]` if the tool is not installed or the diff scope doesn't justify a slow scan.
+- Does NOT fix anything — fixes return to `implement-change`.
+
+Critical findings block the workflow from advancing to `review-diff`. The orchestrator must call `implement-change` again with the finding list to fix them, then re-run `validate` + `security-review` before proceeding.
+
+**Why a fixed step?** Because security regressions are 10-100x cheaper to catch at PR time than at release time. The universal baseline (gitleaks + semgrep + SCA) is fast (under 3 minutes) and catches the most common issues. Project-type-specific depth (BOLA review, MobSF, anti-cheat) scales with risk.
+
 ### Review-Diff
 
 Delegate to `review-diff` subagent. Check for:
@@ -245,6 +306,7 @@ Read these when you need the actual templates:
 - `references/agent-templates.md` — 10 agent .md files (orchestrator + 9 subagents) with frontmatter, model assignments, permissions. Read this when creating `.opencode/agents/` in Phase A.
 - `references/plan-template.md` — Setup plan structure template. Read this when writing the plan in Phase A.
 - `references/testing-strategy-templates.md` — Project-type-specific QA-Checklisten, test-pyramids, tools, runner commands, subagent instructions. Read this in Phase A after the user answers the project-type question (Question 11), to fill `<QA_CHECKLIST>` in `docs/ai/validation.md` and `<PROJECT_SPECIFIC_BASH_ALLOW>` in the subagent templates. Contains a Decision Tree and one template per supported type (game-godot, game-unity, game-unreal, video-content, web-app, mobile-app, api-backend, data-science, cli-tool, docs-content, other-custom). If the project type doesn't match, follow the websearch procedure described in the "Testing-Strategy Integration" section above.
+- `references/security-review-templates.md` — Project-type-specific security checklists, scanners, runner commands, subagent instructions, plus a universal baseline (gitleaks + semgrep + SCA + license compliance) and a risk rubric for add-on checks. Read this in Phase A after the user answers the security-risk question (Question 12), to fill `<SECURITY_CHECKLIST>` in `docs/ai/security.md` (new file) and `<PROJECT_SECURITY_BASH_ALLOW>` in the `security-review.md` subagent template. Contains one template per supported type (same types as testing-strategy). If the project type doesn't match or the user requests custom, follow the websearch procedure described in the "Security-Review Integration" section above.
 
 ## Critical Rules
 
@@ -260,6 +322,9 @@ Read these when you need the actual templates:
 - Keep the Context-Window small: only load the active subproject's AGENTS.md + docs/ai/, not all repos.
 - **Testing-Strategy MUSS vor Phase B definiert sein.** Bevor Sibling-Repos angelegt werden, muss der Projekttyp (Interview-Frage 11) erfasst und die `docs/ai/validation.md` Content-QA-Checkliste aus `references/testing-strategy-templates.md` gefüllt sein (oder per `websearch` Custom-Template gebaut und vom Nutzer freigegeben). Sonst haben die `validate-project`- und `implement-change`-Subagents keine Test-Runner-Kommandos in `<PROJECT_SPECIFIC_BASH_ALLOW>` — Tests können nicht laufen, der Workflow ist test-blind.
 - **Keine erfundenen Test-Ergebnisse.** Wenn ein projekttyp-spezifischer Test-Runner nicht verfügbar ist (Binary fehlt, Skript nicht definiert): `[skip: <reason>]` — niemals erfinden.
+- **Security-Profile MUSS vor Phase B definiert sein.** Bevor Sibling-Repos angelegt werden, muss Interview-Frage 12 (Security-Risiken) erfasst und die `docs/ai/security.md` Security-Checkliste aus `references/security-review-templates.md` gefüllt sein (oder per `websearch` Custom-Template gebaut und vom Nutzer freigegeben). Der `security-review`-Subagent wird IMMER gebootet — er ist ein fester Workflow-Schritt, nicht optional.
+- **Keine erfundenen Scan-Ergebnisse.** Security-Scanner-Outputs werden wörtlich zitiert (Severity, Datei, Zeile, Tool). Wenn ein Scanner nicht verfügbar ist: `[skip: <reason>]` — niemals erfinden. Kritische Findings blockieren den Workflow bis zum Fix.
+- **Keine DAST-Scans gegen Production.** OWASP ZAP / Nuclei / Burp laufen nur gegen Staging — niemals gegen Production-URLs. Der `security-review`-Subagent lehnt Production-URLs als Scan-Ziel ab.
 
 ## Lessons Learned aus realen Workspace-Setups
 

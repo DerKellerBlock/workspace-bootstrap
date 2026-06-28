@@ -75,6 +75,7 @@ Für jedes Sibling: Repo anlegen (falls neu) oder erweitern (falls bestehend, `.
 - `.opencode/agents/orchestrator.md` — projektspezifische Standards Section
 - `AGENTS.md` — Setup-vs-Content-Plan Clarification, Sibling-Template-Verfeinerung
 - `docs/ai/validation.md` — Content-QA-Checkliste (projektspezifisch)
+- `docs/ai/security.md` — Security-Checkliste + Risiko-Signale (projektspezifisch, neu in Phase A)
 - `docs/ai/project-context.md` — Phase B completed
 - `docs/ai/changelog.md` — Phase B Eintrag
 - `README.md` — Siblings als "exists" markieren
@@ -134,6 +135,8 @@ Phase D beschreibt den ersten echten Feature-Workflow im Workspace — plan, rev
 - [ ] MCP-Server aktivieren? (ja/nein — welche?)
 - [ ] **Projekttyp** (Interview-Frage 11): Welcher der unterstützten Typen (`game-godot`, `game-unity`, `game-unreal`, `video-content`, `web-app`, `mobile-app`, `api-backend`, `data-science`, `cli-tool`, `docs-content`, `other`) trifft zu? Bei gemischten Siblings: welcher Typ pro Sibling?
 - [ ] **Content-QA-Checkliste**: Wurde aus `references/testing-strategy-templates.md` gefüllt (Matching über Decision Tree dort) — oder per `websearch` als Custom-Template gebaut und vom Nutzer freigegeben?
+- [ ] **Security-Risiko-Signale** (Interview-Frage 12): Welche Signale treffen zu (user-data, payments, healthcare, public-facing, multi-tenant, competitive-games, third-party-apis, open-source, childrens-apps, ai-llm-prompts, none-of-above)?
+- [ ] **Security-Checkliste**: Wurde aus `references/security-review-templates.md` gefüllt (Matching über Projekttyp + Risiko-Signale) — oder per `websearch` als Custom-Template gebaut und vom Nutzer freigegeben?
 - [ ] Projektspezifische Standards für Orchestrator (Music/SFX/Quellen, Code-Konventionen, …)?
 - [ ] Asset-Repo mit Git-LFS? (falls binäre Assets relevant)
 - [ ] Naming-Collision zu beachten? (z.B. `scripts/` vs `meta/scripts/`)
@@ -161,6 +164,7 @@ Phase D beschreibt den ersten echten Feature-Workflow im Workspace — plan, rev
 - **kritisch:** `workspace_status.sh` darf keine rohen `../`-Pfade ausgeben. Eingearbeitet als Constraint in Phase B (3.X) — `resolve_path()` mit `cd + pwd`.
 - **mittlere:** `check_sibling_only_readme_agents` Constraint ist Phase-B-only. Eingearbeitet in Abschnitt 6 (Risiken) und Abschnitt 4 (Phase C) — als Known-Issue dokumentieren.
 - **mittlere:** Content-QA-Mechanismus muss projektspezifisch definiert sein. Eingearbeitet als offene Frage an <User> in Abschnitt 9 (Projekttyp + websearch-Pflicht bei `other`) + Meta-Repo-Update in Phase B (3.X: `docs/ai/validation.md` wird aus `references/testing-strategy-templates.md` gefüllt, `<PROJECT_SPECIFIC_BASH_ALLOW>` in Subagenten aus der 'Runner commands'-Liste desselben Templates).
+- **mittlere:** Security-Profile muss projektspezifisch definiert sein (Interview-Frage 12 + Risiko-Signale). Der `security-review`-Subagent wird IMMER gebootet (fester Workflow-Schritt). `docs/ai/security.md` wird aus `references/security-review-templates.md` gefüllt, `<PROJECT_SECURITY_BASH_ALLOW>` in `security-review.md` aus der 'Runner commands'-Liste desselben Templates. Bei `other` oder Custom: websearch-Pflicht, Nutzer-Freigabe vor Phase B.
 - **mittlere:** Maximale Repos pro Subagent-Durchlauf. Eingearbeitet in Abschnitt 6 (Context-Overflow) und Abschnitt 10 (Reihenfolge — ggf. mehrere Durchläufe).
 - **minor:** Lizenz-Entscheidungen pro Sibling. Eingearbeitet in Abschnitt 9 (offene Fragen).
 ```

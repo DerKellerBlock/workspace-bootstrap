@@ -32,6 +32,7 @@ Platzhalter:
 │       ├── review-plan-blindspots.md
 │       ├── implement-change.md
 │       ├── validate-project.md
+│       ├── security-review.md
 │       ├── review-diff.md
 │       ├── update-docs.md
 │       ├── retrospect-iteration.md
@@ -132,6 +133,7 @@ Zentrale OpenCode-Konfiguration. Definiert Instructions, Permissions, Model, Sub
       "review-plan-blindspots",
       "implement-change",
       "validate-project",
+      "security-review",
       "review-diff",
       "update-docs",
       "retrospect-iteration",
@@ -414,11 +416,15 @@ Generelle AI-Regeln, projektunabhängig. Inhalt: Scope Guards, Superpowers Rules
 
 - Nach jeder Änderung läuft `workspace_check.sh` (Meta-Repo) — muss PASS.
 - Projektspezifische QA-Checks siehe `docs/ai/validation.md`.
+- Projektspezifische Security-Checks siehe `docs/ai/security.md`.
 - Kein Commit, wenn Validation FAIL.
+- Kein Workflow-Übergang zu `review-diff`, solange `security-review` kritische Findings hat.
 
 ## Prohibited Actions
 
 - Keine erfundenen Testergebnisse.
+- Keine erfundenen Security-Scan-Ergebnisse.
+- Keine DAST-Scans gegen Production-URLs (nur Staging).
 - Keine Aktivierung ungeprüfter MCPs.
 - Keine Änderungen an `.opencode/` ohne Meta-Repo-Commit.
 - Keine Groß-Refactors ohne Plan.
@@ -650,6 +656,45 @@ Keine Fixes im Skeleton-Status.
 ## Test-Runner-Kommandos (für Subagents)
 
 Die `<PROJECT_SPECIFIC_BASH_ALLOW>`-Regeln in den Subagent-Dateien (`implement-change.md`, `validate-project.md`) werden mit den "Runner commands" aus dem passenden Projekttyp-Template in `references/testing-strategy-templates.md` gefüllt.
+```
+
+---
+
+### `docs/ai/security.md`
+
+Security-Checkliste für den Workspace — wird in Phase A aus `references/security-review-templates.md` des workspace-bootstrap-Skills gefüllt, basierend auf dem Projekttyp (Interview-Frage 11) UND den Security-Risiko-Signalen (Interview-Frage 12). Der `security-review`-Subagent wird IMMER gebootet (fester Workflow-Schritt).
+
+```markdown
+# Security — <WORKSPACE_NAME>
+
+## Universal Baseline (immer aktiv, ungeachtet des Projekttyps)
+
+- [ ] `gitleaks detect` — keine committed Secrets (AWS/Stripe/API tokens/private keys).
+- [ ] `semgrep ci --config p/owasp-top-ten --config p/security-audit --error` — SAST clean.
+- [ ] `snyk test --severity-threshold=high --fail-on=upgradable` ODER `trivy fs --severity HIGH,CRITICAL .` — SCA clean auf fixable high/critical CVEs.
+- [ ] Lizenz-Compliance: alle Dependencies nutzen freigegebene Lizenzen.
+
+## Projekttyp
+
+<PROJECT_TYPE>
+
+(Siehe `docs/ai/validation.md` für denselben Wert — Security-Profile und Testing-Strategy nutzen die gleiche Projekttyp-Klassifikation.)
+
+## Risiko-Signale (aus Interview-Frage 12)
+
+<RISK_SIGNALS>
+
+(Mögliche Werte: user-data, payments, healthcare, public-facing, multi-tenant, competitive-games, third-party-apis, open-source, childrens-apps, ai-llm-prompts, none-of-above. Jedes Signal aktiviert Zusatz-Checks aus der Risk-Rubric in `references/security-review-templates.md`.)
+
+## Security-Checkliste
+
+<SECURITY_CHECKLIST>
+
+(Diese Checkliste wird aus `references/security-review-templates.md` gefüllt — basierend auf dem Projekttyp + Risiko-Signalen. Bei `other` oder Custom: per `websearch` Custom-Template gebaut und vom Nutzer freigegeben. Siehe "Security-Review Integration" in `SKILL.md`.)
+
+## Scanner-Kommandos (für den `security-review`-Subagent)
+
+Die `<PROJECT_SECURITY_BASH_ALLOW>`-Regeln in `security-review.md` werden mit den "Runner commands" aus dem passenden Projekttyp-Template in `references/security-review-templates.md` gefüllt.
 ```
 
 ---
