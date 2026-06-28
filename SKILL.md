@@ -245,7 +245,7 @@ The subagent:
 - Reports each failure with: test name, file, assertion, expected vs actual. Reports `[skip: <reason>]` for runners that are not installed OR when the diff touches no code (e.g. pure docs / pure config changes) — in that case the whole step returns `[skip: diff touches no code]` without blocking.
 - Does NOT fix anything — fixes return to `implement-change`. Does NOT write new tests — missing tests for new functions are reported as `[fail: no tests for new function X]` and `implement-change` is sent back to write them.
 
-Failing tests block the workflow from advancing to `security-review`. The orchestrator must call `implement-change` again with the failure list to fix them, then re-run `validate` + `test` before proceeding.
+Failing tests block the workflow from advancing to `security-review`. The orchestrator must call `implement-change` again with the failure list to fix them, then re-run `test` (only the failing stage — `validate` does not need to re-run unless the fix touched the workspace structure: new files, new subprojects, changed `.opencode/`).
 
 **Why a fixed step (not folded into `Validate`)?** Because structure-validation (`workspace_check.sh`, JSON, bash -n) and functional tests (GUT, ffprobe, Jest, ...) are two different concerns. Folding them into one step made `validate-project` do two things and made the workflow asymmetric to `security-review`. Separating them gives each concern a clear owner and a clear failure path.
 
@@ -261,7 +261,7 @@ The subagent:
 - Skips a check with `[skip: <reason>]` if the tool is not installed or the diff scope doesn't justify a slow scan.
 - Does NOT fix anything — fixes return to `implement-change`.
 
-Critical findings block the workflow from advancing to `review-diff`. The orchestrator must call `implement-change` again with the finding list to fix them, then re-run `validate` + `security-review` before proceeding.
+Critical findings block the workflow from advancing to `review-diff`. The orchestrator must call `implement-change` again with the finding list to fix them, then re-run `security-review` (only the failing stage — `validate` and `test` do not need to re-run unless the fix changed structure or behavior).
 
 **Why a fixed step?** Because security regressions are 10-100x cheaper to catch at PR time than at release time. The universal baseline (gitleaks + semgrep + SCA) is fast (under 3 minutes) and catches the most common issues. Project-type-specific depth (BOLA review, MobSF, anti-cheat) scales with risk.
 

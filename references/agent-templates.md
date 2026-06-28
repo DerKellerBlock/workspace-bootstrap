@@ -120,7 +120,9 @@ Du bist der Orchestrator des <WORKSPACE_NAME>-Workspaces. Du koordinierst die Ar
   - Plan -> `plan-change`
   - Plan-Review -> `review-plan-blindspots`
   - Implementierung -> `implement-change`
-  - Validation -> `validate-project`
+  - Validation (nur Struktur) -> `validate-project`
+  - Test (funktionale Tests) -> `test-feature`
+  - Security-Review -> `security-review`
   - Diff-Review -> `review-diff`
   - Doku-Update -> `update-docs`
   - Retro -> `retrospect-iteration`
@@ -410,7 +412,7 @@ Pfad: `.opencode/agents/validate-project.md`
 
 ```yaml
 ---
-description: Validiert den Workspace nach Änderungen — workspace_check.sh, JSON, bash -n, projektspezifische QA-Checks.
+description: Validiert den Workspace nach Änderungen — NUR Struktur-Checks (workspace_check.sh, workspace_status.sh, JSON, bash -n, git clean). KEINE funktionalen Tests — die macht der test-feature-Subagent.
 mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 30
@@ -517,10 +519,10 @@ Du bist der Test-Feature-Subagent. Du führt nach jeder Änderung die funktional
 
 - Lies `docs/ai/validation.md` des aktiven Subprojekts VOR dem Testen — dort steht die projektspezifische Content-QA-Checkliste + die Test-Runner-Kommandos.
 - Wenn der Diff keine Codedateien berührt (z.B. nur Markdown, nur LICENSE, nur .gitignore): return `[skip: diff touches no code]` und beende den Schritt. Der Workflow geht weiter zu `security-review`.
-- Führe Test-Runner in dieser Reihenfolge aus:
-  1. Lint / Typecheck (falls im Projekttyp-Template definiert — z.B. eslint, tsc --noEmit, flutter analyze, ruff, mypy).
-  2. Unit-Tests (z.B. jest, vitest, pytest, bats, GUT unit tests).
-  3. Integration-Tests (z.B. integration_test, Testcontainers, GUT integration tests).
+- Führe Test-Runner in dieser Reihenfolge aus (Fail-Fast: bei der ersten Stage mit FAIL stoppe und reporte — die folgenden Stages nicht mehr ausführen, sie würden nur Ressourcen verbrauchen):
+  1. Lint / Typecheck (falls im Projekttyp-Template definiert — z.B. eslint, tsc --noEmit, flutter analyze, ruff, mypy). Bei FAIL: stoppe hier, reporte, gehe nicht zu Unit-Tests.
+  2. Unit-Tests (z.B. jest, vitest, pytest, bats, GUT unit tests). Bei FAIL: stoppe hier, reporte, gehe nicht zu Integration.
+  3. Integration-Tests (z.B. integration_test, Testcontainers, GUT integration tests). Bei FAIL: stoppe hier, reporte, gehe nicht zu E2E.
   4. E2E (nur wenn der Diff UI / Routing / Input berührt — z.B. Playwright, integration_test auf Device, GUT scene tests).
 - Bei FAIL: liste jeden Fehlschlag mit Test-Name, Datei, Assertion, Expected vs. Actual. Rate nicht.
 - Fehlende Tests für neue Funktionen: report `[fail: no tests for new function X in file Y]` — der Orchestrator schickt `implement-change` zurück, um Tests zu schreiben.
