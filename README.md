@@ -63,7 +63,8 @@ workspace-bootstrap/
     ├── agent-templates.md      (10 Agenten .md Templates mit permission:-Frontmatter)
     ├── plan-template.md        (Setup-Plan Struktur-Template)
     ├── testing-strategy-templates.md  (Projekttyp-spezifische QA-Checklisten + Test-Runner)
-    └── security-review-templates.md   (Projekttyp-spezifische Security-Checklisten + Scanner)
+    ├── security-review-templates.md   (Projekttyp-spezifische Security-Checklisten + Scanner)
+    └── review-log.md                  (Review-Log: bestätigte Konfigurationen + Fundings mit Quellen)
 ```
 
 **Datei-Erlaeuterungen:**
@@ -76,6 +77,7 @@ workspace-bootstrap/
 - `references/plan-template.md` — Setup-Plan Struktur-Template mit allen Abschnitten (Ziel, Phasen A-D, Risiken, Validierung, Doku, Entscheide, Blind-Spot-Review-Ergebnisse). Wird in Phase A gelesen.
 - `references/testing-strategy-templates.md` — Projekttyp-spezifische QA-Checklisten, Test-Pyramide, Tools, Runner-Kommandos und Subagent-Instruktionen pro Typ (`game-godot`, `game-unity`, `game-unreal`, `video-content`, `web-app`, `mobile-app`, `api-backend`, `data-science`, `cli-tool`, `docs-content`, `other-custom`). Wird in Phase A nach der Projekttyp-Antwort gelesen; bei `other` per `websearch` Custom-Template gebaut.
 - `references/security-review-templates.md` — Projekttyp-spezifische Security-Checklisten, Scanner, Runner-Kommandos und Subagent-Instruktionen pro Typ (gleiche Typen wie testing-strategy), plus eine universelle Baseline (`gitleaks` + `semgrep` + SCA + Lizenz-Compliance) und eine Risiko-Rubric (welche Add-on-Checks bei welchem Risiko-Signal gelten, z.B. BOLA bei user-data, Cert-Pinning bei mobile+public, Anti-Cheat bei competitive-games). Wird in Phase A nach der Security-Risiko-Frage (Frage 12) gelesen; bei `other` oder Custom per `websearch` Custom-Template gebaut. Der `security-review`-Subagent ist ein fester Workflow-Schritt und wird IMMER gebootet.
+- `references/review-log.md` — Review-Log: datierte Einträge mit Anlass, Methode, Fundings, bestätigten Konfigurationen (mit Originalzitat, Quelle: Autor + Titel + Datum + URL, und 'Warum relevant für diesen Skill'). Enthält einen Quellen-Index aller abgerufenen Websearch-Ergebnisse. Lesen, wenn man nachvollziehen will, warum eine Konfiguration so ist wie sie ist; erweitern bei neuen Reviews.
 
 ## Voraussetzungen
 

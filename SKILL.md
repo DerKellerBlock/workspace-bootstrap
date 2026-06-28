@@ -325,6 +325,7 @@ Read these when you need the actual templates:
 - `references/plan-template.md` — Setup plan structure template. Read this when writing the plan in Phase A.
 - `references/testing-strategy-templates.md` — Project-type-specific QA-Checklisten, test-pyramids, tools, runner commands, subagent instructions. Read this in Phase A after the user answers the project-type question (Question 11), to fill `<QA_CHECKLIST>` in `docs/ai/validation.md` and `<PROJECT_SPECIFIC_BASH_ALLOW>` in the subagent templates. Contains a Decision Tree and one template per supported type (game-godot, game-unity, game-unreal, video-content, web-app, mobile-app, api-backend, data-science, cli-tool, docs-content, other-custom). If the project type doesn't match, follow the websearch procedure described in the "Testing-Strategy Integration" section above.
 - `references/security-review-templates.md` — Project-type-specific security checklists, scanners, runner commands, subagent instructions, plus a universal baseline (gitleaks + semgrep + SCA + license compliance) and a risk rubric for add-on checks. Read this in Phase A after the user answers the security-risk question (Question 12), to fill `<SECURITY_CHECKLIST>` in `docs/ai/security.md` (new file) and `<PROJECT_SECURITY_BASH_ALLOW>` in the `security-review.md` subagent template. Contains one template per supported type (same types as testing-strategy). If the project type doesn't match or the user requests custom, follow the websearch procedure described in the "Security-Review Integration" section above.
+- `references/review-log.md` — Review-Log für den Skill: datierte Einträge mit Anlass, Methode, Fundings, bestätigten Konfigurationen mit Begründung und Quelle (URLs + Zitate). Wird bei Reviews erweitert, nicht bei Feature-Arbeit. Lesen, wenn man nachvollziehen will, warum eine Konfiguration so ist wie sie ist.
 
 ## Critical Rules
 
@@ -362,3 +363,24 @@ Read these when you need the actual templates:
 - Live-Fix-Commit im video-blog: `.opencode/agents/orchestrator.md`, `.opencode/opencode.json`, `scripts/workspace_check.sh`
 - OpenCode-Doku: https://opencode.ai/docs/agents#task-permissions, https://opencode.ai/docs/permissions
 - Skill-Update: `references/workspace-scripts.md` (Template), `references/agent-templates.md` (Hinweis), diese Sektion.
+
+### Testing + Security Skill-Review (2026-06-28): Best-Practice-Validierung der Subagenten-Architektur
+
+**Anlass:** Nach dem Bau der drei neuen Subagenten (`test-feature`, `security-review`, reduzierter `validate-project`) wurde ein Review gegen externe Best-Practices durchgeführt.
+
+**Methode:** 8 websearches zu Subagent-Design-Best-Practices und CI-Test-Runner-Best-Practices (alle Ergebnisse 2026). Top-3-Quellen pro Thema gelesen, gegen die Skill-Konfiguration abgeglichen.
+
+**Ergebnis:** 4 Fundings (alle gefixt in Commit `dc8ebfb`). 8 Konfigurationen bestätigt als korrekt (kein Fix nötig).
+
+**Bestätigte Konfigurationen (kein Fix nötig):**
+1. `edit: deny` für alle drei Subagenten — PADISO, Philipp Schmid, Claude Code guide
+2. Test-Runner-Reihenfolge `Lint → Unit → Integration → E2E` — CostOps, Codably, helpmetest, Total Shift Left, khasky
+3. Security-Scanner-Reihenfolge `Secrets → SAST → SCA → projekttypspezifisch → DAST` — Protego, ZeonEdge, OneUptime, Stripe Systems
+4. Skip-Logik `[skip: diff touches no code]` — khasky "CI lanes", Total Shift Left, CostOps
+5. Report-only, keine Test-Schreiberei — PADISO "Read-only subagents, orchestrator-only writes"
+6. Permission-Vererbung (kein Subagent hat mehr als der Orchestrator) — Solana Garden "child scopes must be a subset of the parent"
+7. Workflow-Reihenfolge `Validate → Test → Security-Review → Review-Diff` — CostOps, Protego, ZeonEdge, Philipp Schmid
+8. Pfadkonsistenz — alle Querverweise über alle 6 Skill-Dateien stimmen (grep-verifiziert)
+
+**Vollständige Begründungen, Quellen-Zitate, URLs und Fundings-Tabelle:** siehe `references/review-log.md` — dort sind alle 8 Konfigurationen mit Originalzitat, Quelle (Autor + Titel + Datum + URL) und "Warum relevant für diesen Skill" dokumentiert. Enthält auch einen Quellen-Index aller 20+ abgerufenen Websearch-Ergebnisse (Subagent-Design, CI-Testing, DevSecOps, OWASP-Standards).
+
