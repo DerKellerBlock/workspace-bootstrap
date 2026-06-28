@@ -48,7 +48,22 @@ Before creating anything, interview the user. The skill is fully flexible — it
 8. **MCP-Server** to activate — ElevenLabs, Meshy, GoPeak, none. Default: none in Phase 1.
 9. **Asset-Repo** with large binary files? -> Git-LFS setup needed.
 10. **Naming-Collision** risk? — e.g. `scripts/` sibling vs `meta/scripts/`. Document if yes.
-11. **Content-QA-Checkliste** — what replaces automated tests? (e.g. for Godot: GUT tests; for video: ffprobe checks; for web: build/lint; for docs: link checker). Define the project-specific QA checklist.
+11. **Project type (for testing strategy)** — classify the workspace to pick the correct QA-Checkliste. Ask the user which type(s) apply. Supported types (multi-select if the workspace mixes them):
+    - `game-godot` (Godot, GDScript, GUT)
+    - `game-unity` (Unity, C#, NUnit)
+    - `game-unreal` (Unreal, C++/Blueprint, UAT)
+    - `video-content` (OBS, DaVinci Resolve, ffmpeg/ffprobe, Reels/YouTube)
+    - `web-app` (React/Vue/Svelte/Next, Jest/Vitest/Playwright)
+    - `mobile-app` (Flutter, React Native, Swift, Kotlin)
+    - `api-backend` (NestJS/Express/FastAPI/Django/Spring, REST/gRPC/GraphQL)
+    - `data-science` (Jupyter, pandas, notebooks, nbval)
+    - `cli-tool` (Bash/Python/Node/Rust CLI, bats-core, oclif)
+    - `docs-content` (Markdown-only, MkDocs/Docusaurus, link-checker)
+    - `other` (none of the above — websearch required, see "Testing-Strategy Integration" below)
+
+    If the answer matches a row, the skill uses the matching template from `references/testing-strategy-templates.md` to fill the Content-QA-Checkliste and the subagent test-runner config. If the answer is `other` or doesn't match, run a `websearch` for "<tool-stack> testing strategy <current-year> best practices", summarize the top-3 results, build a custom template following the `other-custom` skeleton in the reference file, and present it to the user for approval before writing `docs/ai/validation.md`.
+
+    If different siblings have different project types (e.g. `assets/` is video-content, `scripts/` is cli-tool), capture a per-sibling project type here so each sibling's `docs/ai/validation.md` gets its own checklist in Phase B.
 12. **Project-specific standards** for the orchestrator prompt — e.g. Music/SFX sources + license-tracking, code conventions, API standards. Anything the orchestrator must enforce.
 13. **Skills/MCPs** to activate now vs later (Phase 2).
 
@@ -79,7 +94,35 @@ The workflow follows the same loop proven in nak-hopper-game: plan -> review-bli
    - The plan must cover Phase B (each sibling), Phase C (validation), Phase D (first workflow, not yet executed)
    - The plan must list open questions for the user (from the Interview Phase that weren't answered yet)
 
-**Why plan first?** Because "plans first" is the core convention — no code/content in siblings without an approved plan. This prevents premature scaffolding and ensures the user controls what gets built.
+### Testing-Strategy Integration
+
+**Goal:** Fill the Content-QA-Checkliste (`<QA_CHECKLIST>` in `docs/ai/validation.md`) and configure the test-runner permissions for the subagents — based on the user's project-type answer (Question 11).
+
+**When:** Phase A, after the meta-repo skeleton is created, before the plan is written. The plan must reference the chosen testing strategy.
+
+**Procedure:**
+
+1. Read `references/testing-strategy-templates.md` — it contains the Decision Tree, the universal test-pyramid reference, and one template per supported project type (game-godot, game-unity, game-unreal, video-content, web-app, mobile-app, api-backend, data-science, cli-tool, docs-content, other-custom).
+2. Match the user's project-type answer against the Decision Tree table in that reference file.
+3. If a row matches:
+   - Copy the "Content-QA-Checkliste" block from the matching section into `docs/ai/validation.md` (replacing `<QA_CHECKLIST>`).
+   - Copy the "Subagent instructions" block into `validate-project.md` body (see `references/agent-templates.md`).
+   - Copy the "Runner commands" entries into `<PROJECT_SPECIFIC_BASH_ALLOW>` in every subagent that runs tests (`implement-change.md`, `validate-project.md`).
+4. If no row matches, or the answer is `other`, or the user explicitly requests a custom approach:
+   - Run `websearch` with query: `<tool-stack> testing strategy <current-year> best practices`. Use the livecrawl `fallback` mode.
+   - Read the top 3 results.
+   - Summarize: which test types apply, which tools are standard, which gotchas exist, which runner commands are needed.
+   - Build a custom template following the `other-custom` skeleton in the reference file.
+   - Cite the websearch sources in the template.
+   - Present the custom template to the user for approval before writing `docs/ai/validation.md`.
+5. If different siblings have different project types (per-sibling answer from Question 11):
+   - The meta-repo `docs/ai/validation.md` holds the workspace-level baseline (universal checks + the dominant project type).
+   - Each sibling gets its own `docs/ai/validation.md` in Phase B with its type-specific checklist.
+6. Document the chosen testing strategy in the setup plan (Phase D references it — the `validate-project` subagent runs these checks after every change).
+
+**Why websearch?** Because testing best practices evolve (e.g. Flutter `flutter_driver` was deprecated in March 2026; Pact v4 added gRPC support). A static template in this skill would go stale. The Decision Tree in the reference file covers the common cases; websearch covers the long tail and refreshes the common cases when they drift.
+
+**Why ask the user first?** Because guessing the project type from the Tool-Stack answer is brittle. A workspace might have a Godot game (`game-godot`), a NestJS backend (`api-backend`), and a Flutter mobile app (`mobile-app`) — three different testing strategies, one per sibling. The user knows which siblings exist; the skill doesn't until Phase B.
 
 ### Blind-Spot Review
 
@@ -201,6 +244,7 @@ Read these when you need the actual templates:
 - `references/workspace-scripts.md` — workspace_check.sh + workspace_status.sh templates (generic, adaptable to any workspace). Read this when creating the scripts in Phase A.
 - `references/agent-templates.md` — 10 agent .md files (orchestrator + 9 subagents) with frontmatter, model assignments, permissions. Read this when creating `.opencode/agents/` in Phase A.
 - `references/plan-template.md` — Setup plan structure template. Read this when writing the plan in Phase A.
+- `references/testing-strategy-templates.md` — Project-type-specific QA-Checklisten, test-pyramids, tools, runner commands, subagent instructions. Read this in Phase A after the user answers the project-type question (Question 11), to fill `<QA_CHECKLIST>` in `docs/ai/validation.md` and `<PROJECT_SPECIFIC_BASH_ALLOW>` in the subagent templates. Contains a Decision Tree and one template per supported type (game-godot, game-unity, game-unreal, video-content, web-app, mobile-app, api-backend, data-science, cli-tool, docs-content, other-custom). If the project type doesn't match, follow the websearch procedure described in the "Testing-Strategy Integration" section above.
 
 ## Critical Rules
 
@@ -214,6 +258,8 @@ Read these when you need the actual templates:
 - Mark uncertain items as [unverified] in explain-location.
 - Date + Topic-Slug must be identical across Plan, Retrospective, Explanation.
 - Keep the Context-Window small: only load the active subproject's AGENTS.md + docs/ai/, not all repos.
+- **Testing-Strategy MUSS vor Phase B definiert sein.** Bevor Sibling-Repos angelegt werden, muss der Projekttyp (Interview-Frage 11) erfasst und die `docs/ai/validation.md` Content-QA-Checkliste aus `references/testing-strategy-templates.md` gefüllt sein (oder per `websearch` Custom-Template gebaut und vom Nutzer freigegeben). Sonst haben die `validate-project`- und `implement-change`-Subagents keine Test-Runner-Kommandos in `<PROJECT_SPECIFIC_BASH_ALLOW>` — Tests können nicht laufen, der Workflow ist test-blind.
+- **Keine erfundenen Test-Ergebnisse.** Wenn ein projekttyp-spezifischer Test-Runner nicht verfügbar ist (Binary fehlt, Skript nicht definiert): `[skip: <reason>]` — niemals erfinden.
 
 ## Lessons Learned aus realen Workspace-Setups
 

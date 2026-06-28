@@ -1,5 +1,8 @@
 # Agent Templates Reference
 
+> **`<PROJECT_SPECIFIC_BASH_ALLOW>`** wird in Phase A aus `references/testing-strategy-templates.md` gefüllt — pro Projekttyp gibt es dort eine "Runner commands"-Liste (z.B. für `game-godot`: `"godot --headless*": allow`, für `video-content`: `"ffprobe*": allow`, für `web-app`: `"npm test*": allow`). Siehe den Absatz "Testing-Strategy Integration" in `SKILL.md`.
+
+
 Templates für 10 Agent-Dateien (1 Orchestrator + 9 Subagents) im `.opencode/agents/`-Verzeichnis des Meta-Repos. Sie werden in **Phase A** beim Anlegen des Meta-Repo-Skeleton erstellt.
 
 Platzhalter:
@@ -448,7 +451,12 @@ Du bist der Validate-Subagent. Du prüfst, dass der Workspace nach Änderungen w
 - Prüfe `python3 -m json.tool .opencode/opencode.json`.
 - Prüfe pro Repo `git status --short` — sollte clean sein.
 - Führe projektspezifische QA-Checks laut `docs/ai/validation.md` aus.
+- Führe projektspezifische Test-Runner aus laut der Testing-Strategy, die in `docs/ai/validation.md` referenziert wird (siehe `references/testing-strategy-templates.md` des workspace-bootstrap-Skills für die möglichen Projekttypen und ihre Test-Runner-Kommandos).
 - Bei FAIL: liste konkrete Fehler, rate nicht.
+
+## Projekttyp-spezifische Validierung
+
+Der Workspace hat einen Projekttyp (oder mehrere, falls Siblings unterschiedliche Typen haben). Die spezifischen Checks stehen im aktiven Subprojekt unter `docs/ai/validation.md` im Abschnitt "Content-QA-Checkliste". Lese diesen Abschnitt VOR dem Ausführen der Checks. Führe die dort notierten Kommandos aus (die `<PROJECT_SPECIFIC_BASH_ALLOW>`-Regeln in diesem Agenten erlauben sie). Wenn ein projekttyp-spezifischer Test-Runner nicht verfügbar ist (Binary fehlt, Skript nicht definiert): `[skip: <reason>]` — nicht FAIL.
 
 ## Constraints
 

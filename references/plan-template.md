@@ -132,7 +132,8 @@ Phase D beschreibt den ersten echten Feature-Workflow im Workspace — plan, rev
 
 - [ ] Sibling-Lizenzen: <SIBLING_1> = ? / <SIBLING_2> = ?
 - [ ] MCP-Server aktivieren? (ja/nein — welche?)
-- [ ] Content-QA-Checkliste: Was sind die projektspezifischen QA-Checks (statt test-godot-gut)?
+- [ ] **Projekttyp** (Interview-Frage 11): Welcher der unterstützten Typen (`game-godot`, `game-unity`, `game-unreal`, `video-content`, `web-app`, `mobile-app`, `api-backend`, `data-science`, `cli-tool`, `docs-content`, `other`) trifft zu? Bei gemischten Siblings: welcher Typ pro Sibling?
+- [ ] **Content-QA-Checkliste**: Wurde aus `references/testing-strategy-templates.md` gefüllt (Matching über Decision Tree dort) — oder per `websearch` als Custom-Template gebaut und vom Nutzer freigegeben?
 - [ ] Projektspezifische Standards für Orchestrator (Music/SFX/Quellen, Code-Konventionen, …)?
 - [ ] Asset-Repo mit Git-LFS? (falls binäre Assets relevant)
 - [ ] Naming-Collision zu beachten? (z.B. `scripts/` vs `meta/scripts/`)
@@ -159,7 +160,7 @@ Phase D beschreibt den ersten echten Feature-Workflow im Workspace — plan, rev
 - **kritisch:** `workspace_check.sh` zeigt FAIL in Phase A (fehlende Siblings). Eingearbeitet als Known-Issue (Phase-A-FAILs sind erwartet) — siehe Abschnitt 6.
 - **kritisch:** `workspace_status.sh` darf keine rohen `../`-Pfade ausgeben. Eingearbeitet als Constraint in Phase B (3.X) — `resolve_path()` mit `cd + pwd`.
 - **mittlere:** `check_sibling_only_readme_agents` Constraint ist Phase-B-only. Eingearbeitet in Abschnitt 6 (Risiken) und Abschnitt 4 (Phase C) — als Known-Issue dokumentieren.
-- **mittlere:** Content-QA-Mechanismus muss projektspezifisch definiert sein. Eingearbeitet als offene Frage an <User> in Abschnitt 9 + Meta-Repo-Update in Phase B (3.X).
+- **mittlere:** Content-QA-Mechanismus muss projektspezifisch definiert sein. Eingearbeitet als offene Frage an <User> in Abschnitt 9 (Projekttyp + websearch-Pflicht bei `other`) + Meta-Repo-Update in Phase B (3.X: `docs/ai/validation.md` wird aus `references/testing-strategy-templates.md` gefüllt, `<PROJECT_SPECIFIC_BASH_ALLOW>` in Subagenten aus der 'Runner commands'-Liste desselben Templates).
 - **mittlere:** Maximale Repos pro Subagent-Durchlauf. Eingearbeitet in Abschnitt 6 (Context-Overflow) und Abschnitt 10 (Reihenfolge — ggf. mehrere Durchläufe).
 - **minor:** Lizenz-Entscheidungen pro Sibling. Eingearbeitet in Abschnitt 9 (offene Fragen).
 ```

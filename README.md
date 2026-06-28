@@ -35,16 +35,17 @@ Auch implizit: wenn der Nutzer ein neues Projekt mit mehreren Subprojekten besch
 
 Der Skill implementiert den vollstaendigen Learning Feedback Loop:
 
-1. **Interview-Phase** — 15 Fragen (Workspace-Name, Parent-Dir, Siblings, Vorbildprojekte, Tool-Stack, Lizenzen, MCPs, Asset-Repo, Naming-Collision, Content-QA-Checkliste, Projekt-Standards, Skills/MCPs, Existing-Repos, Pattern-Typ).
+1. **Interview-Phase** — 15 Fragen (Workspace-Name, Parent-Dir, Siblings, Vorbildprojekte, Tool-Stack, Lizenzen, MCPs, Asset-Repo, Naming-Collision, **Projekttyp** + Content-QA-Checkliste, Projekt-Standards, Skills/MCPs, Existing-Repos, Pattern-Typ). Der Projekttyp steuert, welche Test-Runner-Kommandos in den Subagenten freigeschaltet werden und welche QA-Checkliste in `docs/ai/validation.md` landet.
 2. **Phase A: Meta-Repo-Skeleton + Setup-Plan** — Meta-Repo anlegen (`.opencode/`, 10 Agenten, `AGENTS.md`, `workspace.yml`, `docs/ai/`-Baum, `docs/superpowers/plans/` mit Plan, `scripts/workspace_check.sh` + `workspace_status.sh`).
-3. **Blind-Spot-Review** — Plan von `review-plan-blindspots` auf uebersehene Risiken pruefen lassen, alle kritischen/mittleren Hinweise einarbeiten.
-4. **Nutzer-Freigabe** — Plan + offene Fragen dem Nutzer vorlegen, auf Antworten warten.
-5. **Phase B: Sibling-Repos** — Pro Sibling: `git init`, `AGENTS.md` nach Template, vollstaendiger `docs/ai/`-Baum, `docs/superpowers/`, `docs/product/` + `docs/technical/` falls zutreffend, README, LICENSE, `.gitignore`, ggf. `.gitattributes` + `license-tracking.md` fuer Asset-Repos. Danach Meta-Repo-Updates (workspace.yml `is_git_repo`, workspace_status.sh Pfadfix, workspace_check.sh Skeleton-Constraint, opencode.json MCP-Block, orchestrator.md Projekt-Standards, validation.md Content-QA-Checkliste, project-context, changelog, README). WICHTIG: bei 4+ Siblings in mehrere Subagent-Laeufe aufteilen (max ~2 neue Repos pro Lauf).
-6. **Validate** — `./scripts/workspace_check.sh` muss PASS (exit 0), `workspace_status.sh` alle Repos `exists=yes` + `git=yes`, alle Repos clean.
-7. **Review-Diff** — Diffs auf Bugs, fehlende Doku, Broken Links, Inkonsistenzen pruefen. Findings beheben.
-8. **Update-Docs** — project-context, changelog, known-issues, fixes aktualisieren.
-9. **Retrospect** — Lessons Learned, Follow-ups, Unsicherheiten in `docs/superpowers/retrospectives/`.
-10. **Explain-Location** — Wo, was, wie im Workspace zu finden, in `docs/superpowers/explanations/`.
+3. **Testing-Strategy Integration** — Aus dem Projekttyp (Frage 11) die passende QA-Checkliste aus `references/testing-strategy-templates.md` holen, `<QA_CHECKLIST>` in `docs/ai/validation.md` füllen, `<PROJECT_SPECIFIC_BASH_ALLOW>` in den Subagenten setzen. Bei `other` oder nicht treffendem Typ: `websearch` nach aktuellen Best Practices, Custom-Template bauen, Nutzer-Freigabe einholen.
+4. **Blind-Spot-Review** — Plan von `review-plan-blindspots` auf uebersehene Risiken pruefen lassen, alle kritischen/mittleren Hinweise einarbeiten.
+5. **Nutzer-Freigabe** — Plan + offene Fragen dem Nutzer vorlegen, auf Antworten warten.
+6. **Phase B: Sibling-Repos** — Pro Sibling: `git init`, `AGENTS.md` nach Template, vollstaendiger `docs/ai/`-Baum, `docs/superpowers/`, `docs/product/` + `docs/technical/` falls zutreffend, README, LICENSE, `.gitignore`, ggf. `.gitattributes` + `license-tracking.md` fuer Asset-Repos. Danach Meta-Repo-Updates (workspace.yml `is_git_repo`, workspace_status.sh Pfadfix, workspace_check.sh Skeleton-Constraint, opencode.json MCP-Block, orchestrator.md Projekt-Standards, validation.md Content-QA-Checkliste, project-context, changelog, README). WICHTIG: bei 4+ Siblings in mehrere Subagent-Laeufe aufteilen (max ~2 neue Repos pro Lauf).
+7. **Validate** — `./scripts/workspace_check.sh` muss PASS (exit 0), `workspace_status.sh` alle Repos `exists=yes` + `git=yes`, alle Repos clean.
+8. **Review-Diff** — Diffs auf Bugs, fehlende Doku, Broken Links, Inkonsistenzen pruefen. Findings beheben.
+9. **Update-Docs** — project-context, changelog, known-issues, fixes aktualisieren.
+10. **Retrospect** — Lessons Learned, Follow-ups, Unsicherheiten in `docs/superpowers/retrospectives/`.
+11. **Explain-Location** — Wo, was, wie im Workspace zu finden, in `docs/superpowers/explanations/`.
 
 ## Skill-Struktur
 
@@ -57,7 +58,8 @@ workspace-bootstrap/
     ├── sibling-template.md     (Sibling AGENTS.md + docs/ai/ + docs/superpowers/ Templates)
     ├── workspace-scripts.md    (workspace_check.sh + workspace_status.sh Templates)
     ├── agent-templates.md      (10 Agenten .md Templates mit permission:-Frontmatter)
-    └── plan-template.md        (Setup-Plan Struktur-Template)
+    ├── plan-template.md        (Setup-Plan Struktur-Template)
+    └── testing-strategy-templates.md  (Projekttyp-spezifische QA-Checklisten + Test-Runner)
 ```
 
 **Datei-Erlaeuterungen:**
@@ -68,6 +70,7 @@ workspace-bootstrap/
 - `references/workspace-scripts.md` — Generische Templates fuer `workspace_check.sh` + `workspace_status.sh` (mit YAML-Parser, Fallback-Manifest, `resolve_path`-Fix, Skeleton-Constraint). Wird in Phase A gelesen.
 - `references/agent-templates.md` — 10 Agenten-Templates (orchestrator + 9 Subagents) mit Frontmatter (`mode`, `model`, `steps`, `permissions`). Wird in Phase A gelesen.
 - `references/plan-template.md` — Setup-Plan Struktur-Template mit allen Abschnitten (Ziel, Phasen A-D, Risiken, Validierung, Doku, Entscheide, Blind-Spot-Review-Ergebnisse). Wird in Phase A gelesen.
+- `references/testing-strategy-templates.md` — Projekttyp-spezifische QA-Checklisten, Test-Pyramide, Tools, Runner-Kommandos und Subagent-Instruktionen pro Typ (`game-godot`, `game-unity`, `game-unreal`, `video-content`, `web-app`, `mobile-app`, `api-backend`, `data-science`, `cli-tool`, `docs-content`, `other-custom`). Wird in Phase A nach der Projekttyp-Antwort gelesen; bei `other` per `websearch` Custom-Template gebaut.
 
 ## Voraussetzungen
 

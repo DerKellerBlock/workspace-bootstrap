@@ -639,7 +639,17 @@ Keine Fixes im Skeleton-Status.
 
 <QA_CHECKLIST>
 
-(Diese Checkliste steht stellvertretend für automatisierte Tests. projektspezifisch ausfüllen — z.B. für Video: ffprobe checks; für Godot: GUT tests; für Web: build/lint; für Docs: link checker.)
+(Diese Checkliste wird in Phase A aus `references/testing-strategy-templates.md` des workspace-bootstrap-Skills gefüllt — basierend auf dem Projekttyp, den der Nutzer in Interview-Frage 11 gewählt hat. Wenn der Projekttyp nicht in der Decision Tree dort steht: wird per `websearch` ein Custom-Template gebaut und vom Nutzer freigegeben. Siehe "Testing-Strategy Integration" in `SKILL.md`.)
+
+## Projekttyp
+
+<PROJECT_TYPE>
+
+(Ein Wert aus: `game-godot`, `game-unity`, `game-unreal`, `video-content`, `web-app`, `mobile-app`, `api-backend`, `data-science`, `cli-tool`, `docs-content`, `other-custom`. Bei gemischten Siblings: hier steht der workspace-level Baseline-Typ; jedes Sibling hat seinen eigenen Typ im eigenen `docs/ai/validation.md`.)
+
+## Test-Runner-Kommandos (für Subagents)
+
+Die `<PROJECT_SPECIFIC_BASH_ALLOW>`-Regeln in den Subagent-Dateien (`implement-change.md`, `validate-project.md`) werden mit den "Runner commands" aus dem passenden Projekttyp-Template in `references/testing-strategy-templates.md` gefüllt.
 ```
 
 ---
