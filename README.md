@@ -42,12 +42,13 @@ Der Skill implementiert den vollstaendigen Learning Feedback Loop:
 5. **Blind-Spot-Review** — Plan von `review-plan-blindspots` auf uebersehene Risiken pruefen lassen, alle kritischen/mittleren Hinweise einarbeiten.
 6. **Nutzer-Freigabe** — Plan + offene Fragen dem Nutzer vorlegen, auf Antworten warten.
 7. **Phase B: Sibling-Repos** — Pro Sibling: `git init`, `AGENTS.md` nach Template, vollstaendiger `docs/ai/`-Baum, `docs/superpowers/`, `docs/product/` + `docs/technical/` falls zutreffend, README, LICENSE, `.gitignore`, ggf. `.gitattributes` + `license-tracking.md` fuer Asset-Repos. Danach Meta-Repo-Updates (workspace.yml `is_git_repo`, workspace_status.sh Pfadfix, workspace_check.sh Skeleton-Constraint, opencode.json MCP-Block, orchestrator.md Projekt-Standards, validation.md Content-QA-Checkliste, project-context, changelog, README). WICHTIG: bei 4+ Siblings in mehrere Subagent-Laeufe aufteilen (max ~2 neue Repos pro Lauf).
-8. **Validate** — `./scripts/workspace_check.sh` muss PASS (exit 0), `workspace_status.sh` alle Repos `exists=yes` + `git=yes`, alle Repos clean.
-9. **Security-Review** — `security-review`-Subagent läuft IMMER (fester Schritt). Liest `docs/ai/security.md`, führt universelle Baseline (`gitleaks`, `semgrep`, SCA) + projekttypspezifische Checks aus. Kritische Findings blockieren den Workflow — zurück zu `implement-change`. Keine DAST-Scans gegen Production (nur Staging).
-10. **Review-Diff** — Diffs auf Bugs, fehlende Doku, Broken Links, Inkonsistenzen pruefen. Findings beheben.
-11. **Update-Docs** — project-context, changelog, known-issues, fixes aktualisieren.
-12. **Retrospect** — Lessons Learned, Follow-ups, Unsicherheiten in `docs/superpowers/retrospectives/`.
-13. **Explain-Location** — Wo, was, wie im Workspace zu finden, in `docs/superpowers/explanations/`.
+8. **Validate** — **Nur Struktur-Checks**: `./scripts/workspace_check.sh` muss PASS (exit 0), `workspace_status.sh` alle Repos `exists=yes` + `git=yes`, alle Repos clean, `bash -n`, `python3 -m json.tool`. KEINE funktionalen Tests — die macht Schritt 9 (`Test`).
+9. **Test** — `test-feature`-Subagent läuft IMMER (fester Schritt, symmetrisch zu `security-review`). Liest `docs/ai/validation.md`, führt Lint/Typecheck + Unit/Integration/E2E-Tests aus. Bei reinen Docs/Config-Änderungen: `[skip: diff touches no code]`. Fehlende Tests für neue Funktionen werden als `[fail: no tests for X]` reportet — `implement-change` muss sie schreiben. FAIL blockiert den Workflow (vor `security-review`). Subagent reportet nur, schreibt keine Tests.
+10. **Security-Review** — `security-review`-Subagent läuft IMMER (fester Schritt). Liest `docs/ai/security.md`, führt universelle Baseline (`gitleaks`, `semgrep`, SCA) + projekttypspezifische Checks aus. Kritische Findings blockieren den Workflow — zurück zu `implement-change`. Keine DAST-Scans gegen Production (nur Staging).
+11. **Review-Diff** — Diffs auf Bugs, fehlende Doku, Broken Links, Inkonsistenzen pruefen. Findings beheben.
+12. **Update-Docs** — project-context, changelog, known-issues, fixes aktualisieren.
+13. **Retrospect** — Lessons Learned, Follow-ups, Unsicherheiten in `docs/superpowers/retrospectives/`.
+14. **Explain-Location** — Wo, was, wie im Workspace zu finden, in `docs/superpowers/explanations/`.
 
 ## Skill-Struktur
 

@@ -32,6 +32,7 @@ Platzhalter:
 │       ├── review-plan-blindspots.md
 │       ├── implement-change.md
 │       ├── validate-project.md
+│       ├── test-feature.md
 │       ├── security-review.md
 │       ├── review-diff.md
 │       ├── update-docs.md
@@ -133,6 +134,7 @@ Zentrale OpenCode-Konfiguration. Definiert Instructions, Permissions, Model, Sub
       "review-plan-blindspots",
       "implement-change",
       "validate-project",
+      "test-feature",
       "security-review",
       "review-diff",
       "update-docs",
@@ -414,10 +416,11 @@ Generelle AI-Regeln, projektunabhängig. Inhalt: Scope Guards, Superpowers Rules
 
 ## Validation Rules
 
-- Nach jeder Änderung läuft `workspace_check.sh` (Meta-Repo) — muss PASS.
-- Projektspezifische QA-Checks siehe `docs/ai/validation.md`.
-- Projektspezifische Security-Checks siehe `docs/ai/security.md`.
+- Nach jeder Änderung läuft `workspace_check.sh` (Meta-Repo) — muss PASS (Struktur-Validierung, `validate-project`-Subagent).
+- Projektspezifische QA-Checks siehe `docs/ai/validation.md` (funktionale Tests, `test-feature`-Subagent — läuft nach `validate`, vor `security-review`).
+- Projektspezifische Security-Checks siehe `docs/ai/security.md` (`security-review`-Subagent).
 - Kein Commit, wenn Validation FAIL.
+- Kein Workflow-Übergang zu `security-review`, solange `test-feature` FAIL hat.
 - Kein Workflow-Übergang zu `review-diff`, solange `security-review` kritische Findings hat.
 
 ## Prohibited Actions

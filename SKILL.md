@@ -233,6 +233,24 @@ Also validate:
 - `python3 -m json.tool .opencode/opencode.json` — JSON valid
 - All repos have `git log --oneline -1` showing a commit
 
+This step is **structure-only** — it does NOT run test-runners. Functional tests run in the next step (`Test`).
+
+### Test
+
+Delegate to the `test-feature` subagent (always available — fixed workflow step, always booted, symmetrical to `security-review`). The subagent reads `docs/ai/validation.md` of the active subproject, runs the universal baseline (lint + typecheck if applicable) and the project-type-specific test-runners, then reports findings.
+
+The subagent:
+- Reads `docs/ai/validation.md` and the "Content-QA-Checkliste" section first.
+- Runs test-runners in the order: lint / typecheck -> unit tests -> integration tests -> E2E (only if diff is UI/routing-relevant).
+- Reports each failure with: test name, file, assertion, expected vs actual. Reports `[skip: <reason>]` for runners that are not installed OR when the diff touches no code (e.g. pure docs / pure config changes) — in that case the whole step returns `[skip: diff touches no code]` without blocking.
+- Does NOT fix anything — fixes return to `implement-change`. Does NOT write new tests — missing tests for new functions are reported as `[fail: no tests for new function X]` and `implement-change` is sent back to write them.
+
+Failing tests block the workflow from advancing to `security-review`. The orchestrator must call `implement-change` again with the failure list to fix them, then re-run `validate` + `test` before proceeding.
+
+**Why a fixed step (not folded into `Validate`)?** Because structure-validation (`workspace_check.sh`, JSON, bash -n) and functional tests (GUT, ffprobe, Jest, ...) are two different concerns. Folding them into one step made `validate-project` do two things and made the workflow asymmetric to `security-review`. Separating them gives each concern a clear owner and a clear failure path.
+
+**Why always boot?** Because even pure docs changes can break builds (`mkdocs build`) or link-checkers (`lychee`). The subagent decides per-diff whether to skip heavy runners — the workflow itself stays deterministic.
+
 ### Security-Review
 
 Delegate to the `security-review` subagent (always available — fixed workflow step, always booted). The subagent reads `docs/ai/security.md` of the active subproject, runs the universal baseline (gitleaks, semgrep, SCA) and the project-type-specific checks, then reports findings.
@@ -320,7 +338,7 @@ Read these when you need the actual templates:
 - Mark uncertain items as [unverified] in explain-location.
 - Date + Topic-Slug must be identical across Plan, Retrospective, Explanation.
 - Keep the Context-Window small: only load the active subproject's AGENTS.md + docs/ai/, not all repos.
-- **Testing-Strategy MUSS vor Phase B definiert sein.** Bevor Sibling-Repos angelegt werden, muss der Projekttyp (Interview-Frage 11) erfasst und die `docs/ai/validation.md` Content-QA-Checkliste aus `references/testing-strategy-templates.md` gefüllt sein (oder per `websearch` Custom-Template gebaut und vom Nutzer freigegeben). Sonst haben die `validate-project`- und `implement-change`-Subagents keine Test-Runner-Kommandos in `<PROJECT_SPECIFIC_BASH_ALLOW>` — Tests können nicht laufen, der Workflow ist test-blind.
+- **Testing-Strategy MUSS vor Phase B definiert sein.** Bevor Sibling-Repos angelegt werden, muss der Projekttyp (Interview-Frage 11) erfasst und die `docs/ai/validation.md` Content-QA-Checkliste aus `references/testing-strategy-templates.md` gefüllt sein (oder per `websearch` Custom-Template gebaut und vom Nutzer freigegeben). Sonst hat der `test-feature`-Subagent keine Test-Runner-Kommandos in `<PROJECT_SPECIFIC_BASH_ALLOW>` — Tests können nicht laufen, der Workflow ist test-blind. Der `test-feature`-Subagent ist ein fester Workflow-Schritt (symmetrisch zu `security-review`), immer gebootet.
 - **Keine erfundenen Test-Ergebnisse.** Wenn ein projekttyp-spezifischer Test-Runner nicht verfügbar ist (Binary fehlt, Skript nicht definiert): `[skip: <reason>]` — niemals erfinden.
 - **Security-Profile MUSS vor Phase B definiert sein.** Bevor Sibling-Repos angelegt werden, muss Interview-Frage 12 (Security-Risiken) erfasst und die `docs/ai/security.md` Security-Checkliste aus `references/security-review-templates.md` gefüllt sein (oder per `websearch` Custom-Template gebaut und vom Nutzer freigegeben). Der `security-review`-Subagent wird IMMER gebootet — er ist ein fester Workflow-Schritt, nicht optional.
 - **Keine erfundenen Scan-Ergebnisse.** Security-Scanner-Outputs werden wörtlich zitiert (Severity, Datei, Zeile, Tool). Wenn ein Scanner nicht verfügbar ist: `[skip: <reason>]` — niemals erfinden. Kritische Findings blockieren den Workflow bis zum Fix.

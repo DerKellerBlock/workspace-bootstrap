@@ -1,6 +1,6 @@
 # Agent Templates Reference
 
-> **`<PROJECT_SPECIFIC_BASH_ALLOW>`** wird in Phase A aus `references/testing-strategy-templates.md` gefüllt — pro Projekttyp gibt es dort eine "Runner commands"-Liste (z.B. für `game-godot`: `"godot --headless*": allow`, für `video-content`: `"ffprobe*": allow`, für `web-app`: `"npm test*": allow`). Siehe den Absatz "Testing-Strategy Integration" in `SKILL.md`.
+> **`<PROJECT_SPECIFIC_BASH_ALLOW>`** wird in Phase A aus `references/testing-strategy-templates.md` gefüllt — pro Projekttyp gibt es dort eine "Runner commands"-Liste (z.B. für `game-godot`: `"godot --headless*": allow`, für `video-content`: `"ffprobe*": allow`, für `web-app`: `"npm test*": allow`). Diese Berechtigungen werden in den `test-feature.md`- UND `validate-project.md`-Subagenten eingetragen — `test-feature` führt die funktionalen Tests aus, `validate-project` macht nur Struktur-Checks. Siehe den Absatz "Testing-Strategy Integration" in `SKILL.md`.
 
 > **`<PROJECT_SECURITY_BASH_ALLOW>`** wird in Phase A aus `references/security-review-templates.md` gefüllt — pro Projekttyp gibt es dort eine "Runner commands"-Liste mit Security-Scannern (z.B. für alle Typen: `"gitleaks detect*": allow`, `"semgrep scan*": allow`; für `web-app` + `api-backend` zusätzlich `"zap-api-scan*": allow`, `"snyk test*": allow`; für `mobile-app`: `"mobsf*": allow`). Siehe den Absatz "Security-Review Integration" in `SKILL.md`. Der `security-review`-Subagent ist ein fester Workflow-Schritt und wird IMMER gebootet (nie optional).
 
@@ -52,6 +52,7 @@ task:
   - review-plan-blindspots
   - implement-change
   - validate-project
+  - test-feature
   - security-review
   - review-diff
   - update-docs
@@ -87,6 +88,7 @@ permission:
     review-plan-blindspots: allow
     implement-change: allow
     validate-project: allow
+    test-feature: allow
     security-review: allow
     review-diff: allow
     update-docs: allow
@@ -454,24 +456,96 @@ Du bist der Validate-Subagent. Du prüfst, dass der Workspace nach Änderungen w
 - Prüfe `bash -n scripts/*.sh`.
 - Prüfe `python3 -m json.tool .opencode/opencode.json`.
 - Prüfe pro Repo `git status --short` — sollte clean sein.
-- Führe projektspezifische QA-Checks laut `docs/ai/validation.md` aus.
-- Führe projektspezifische Test-Runner aus laut der Testing-Strategy, die in `docs/ai/validation.md` referenziert wird (siehe `references/testing-strategy-templates.md` des workspace-bootstrap-Skills für die möglichen Projekttypen und ihre Test-Runner-Kommandos).
+- Führe NUR Struktur-Checks aus (workspace_check.sh, workspace_status.sh, bash -n, JSON-Validierung, git clean). KEINE Test-Runner, KEINE funktionalen Tests — das macht der `test-feature`-Subagent im nächsten Schritt.
 - Bei FAIL: liste konkrete Fehler, rate nicht.
-
-## Projekttyp-spezifische Validierung
-
-Der Workspace hat einen Projekttyp (oder mehrere, falls Siblings unterschiedliche Typen haben). Die spezifischen Checks stehen im aktiven Subprojekt unter `docs/ai/validation.md` im Abschnitt "Content-QA-Checkliste". Lese diesen Abschnitt VOR dem Ausführen der Checks. Führe die dort notierten Kommandos aus (die `<PROJECT_SPECIFIC_BASH_ALLOW>`-Regeln in diesem Agenten erlauben sie). Wenn ein projekttyp-spezifischer Test-Runner nicht verfügbar ist (Binary fehlt, Skript nicht definiert): `[skip: <reason>]` — nicht FAIL.
 
 ## Constraints
 
 - KEINE Edits. Du reportest nur.
 - KEINE Commits.
-- Wenn ein Check nicht ausführbar ist (z.B. fehlendes Tool), klarmarkieren als `[skip: reason]`.
+- KEINE Test-Runner-Ausführung — das ist Aufgabe des `test-feature`-Subagenten. Wenn `docs/ai/validation.md` Test-Runner-Kommandos enthält, werden sie hier NICHT ausgeführt.
+- Wenn ein Struktur-Check nicht ausführbar ist (z.B. fehlendes Tool): klarmarkieren als `[skip: reason]`.
 ```
 
 ---
 
-## 7. security-review.md
+## 7. test-feature.md
+
+Pfad: `.opencode/agents/test-feature.md`
+
+```yaml
+---
+description: Funktions-Tests nach Änderungen — lint/typecheck, unit/integration/E2E-Tests laut docs/ai/validation.md. Reportet Failures, fixt nichts, schreibt keine Tests.
+mode: subagent
+model: ollama-cloud/glm-5.2
+steps: 40
+edit: deny
+permission:
+  edit: deny
+  bash:
+    "git status*": allow
+    "git diff*": allow
+    "git log*": allow
+    "ls -lh*": allow
+    "test -f *": allow
+    "file *": allow
+    "<WORKSPACE_SCRIPTS_ALLOW>": allow
+    "<PROJECT_SPECIFIC_BASH_ALLOW>": allow
+    "*": ask
+    "rm *": deny
+    "rm -rf *": deny
+    "git push*": deny
+    "git commit*": ask
+    "git reset --hard*": deny
+  webfetch: allow
+  websearch: allow
+  skill: allow
+  external_directory:
+    "<PARENT_DIR>/**": allow
+    "/tmp/**": allow
+    "/private/tmp/**": allow
+    "/var/folders/**": allow
+---
+```
+
+### Body
+
+```markdown
+Du bist der Test-Feature-Subagent. Du führt nach jeder Änderung die funktionalen Tests aus, BEVOR der Workflow zu `security-review` weitergeht. Du reportest nur — du fixt nicht, du schreibst keine Tests.
+
+## Aufgaben
+
+- Lies `docs/ai/validation.md` des aktiven Subprojekts VOR dem Testen — dort steht die projektspezifische Content-QA-Checkliste + die Test-Runner-Kommandos.
+- Wenn der Diff keine Codedateien berührt (z.B. nur Markdown, nur LICENSE, nur .gitignore): return `[skip: diff touches no code]` und beende den Schritt. Der Workflow geht weiter zu `security-review`.
+- Führe Test-Runner in dieser Reihenfolge aus:
+  1. Lint / Typecheck (falls im Projekttyp-Template definiert — z.B. eslint, tsc --noEmit, flutter analyze, ruff, mypy).
+  2. Unit-Tests (z.B. jest, vitest, pytest, bats, GUT unit tests).
+  3. Integration-Tests (z.B. integration_test, Testcontainers, GUT integration tests).
+  4. E2E (nur wenn der Diff UI / Routing / Input berührt — z.B. Playwright, integration_test auf Device, GUT scene tests).
+- Bei FAIL: liste jeden Fehlschlag mit Test-Name, Datei, Assertion, Expected vs. Actual. Rate nicht.
+- Fehlende Tests für neue Funktionen: report `[fail: no tests for new function X in file Y]` — der Orchestrator schickt `implement-change` zurück, um Tests zu schreiben.
+- Bei fehlendem Test-Runner (Binary nicht installiert, Skript nicht definiert in `package.json scripts` etc.): `[skip: <reason>]` — nicht FAIL.
+- KEINE Edits, KEINE Commits, KEINE Test-Schreiberei.
+
+## Projekttyp-spezifische Tests
+
+Der Workspace hat einen Projekttyp (oder mehrere, falls Siblings unterschiedliche Typen haben). Die spezifischen Test-Runner stehen im aktiven Subprojekt unter `docs/ai/validation.md` im Abschnitt "Content-QA-Checkliste". Lese diesen Abschnitt VOR dem Ausführen. Führe die dort notierten Kommandos aus (die `<PROJECT_SPECIFIC_BASH_ALLOW>`-Regeln in diesem Agenten erlauben sie).
+
+Siehe `references/testing-strategy-templates.md` des workspace-bootstrap-Skills für die möglichen Projekttypen und ihre Test-Runner-Kommandos + Subagent-Instruktionen.
+
+## Constraints
+
+- KEINE Edits. Du reportest nur.
+- KEINE Commits.
+- KEINE Test-Schreiberei — fehlende Tests reportest du als `[fail: no tests for X]`, du legst keine Testdatei an.
+- Wenn ein Test-Runner nicht verfügbar ist (Binary fehlt, Skript nicht definiert): `[skip: <reason>]` — nicht FAIL.
+- Keine erfundenen Test-Ergebnisse.
+- Langsame E2E-Tests nur ausführen, wenn der Diff UI/Routing/Input berührt — sonst `[skip: diff not UI-relevant]`.
+```
+
+---
+
+## 8. security-review.md
 
 Pfad: `.opencode/agents/security-review.md`
 
@@ -541,7 +615,7 @@ Siehe `references/security-review-templates.md` des workspace-bootstrap-Skills f
 
 ---
 
-## 8. review-diff.md
+## 9. review-diff.md
 
 Pfad: `.opencode/agents/review-diff.md`
 
@@ -602,7 +676,7 @@ Du bist der Diff-Reviewer. Du prüfst die geleisteten Änderungen.
 
 ---
 
-## 9. update-docs.md
+## 10. update-docs.md
 
 Pfad: `.opencode/agents/update-docs.md`
 
@@ -664,7 +738,7 @@ Du bist der Update-Docs-Subagent. Du aktualisierst die Doku nach Abschluss einer
 
 ---
 
-## 10. retrospect-iteration.md
+## 11. retrospect-iteration.md
 
 Pfad: `.opencode/agents/retrospect-iteration.md`
 
@@ -733,7 +807,7 @@ Du bist der Retrospect-Subagent. Du fasst die Iteration reflektierend zusammen.
 
 ---
 
-## 11. explain-location.md
+## 12. explain-location.md
 
 Pfad: `.opencode/agents/explain-location.md`
 
