@@ -11,12 +11,14 @@
 
 | Task-ID | Spec | Plan | Priorität | Status | Kurzbeschreibung |
 |---|---|---|---|---|---|
-| skill-migration-feature | docs/issues/skill-migration-feature/spec.md | docs/issues/skill-migration-feature/plan.md | high | open | Alt → Neu Struktur Konvertierung (Migration-Modus im Skill) |
+
+(keine offenen Tasks)
 
 ## Abgeschlossene Tasks
 
 | Task-ID | Abschluss | Retrospektive | Zusammenfassung |
 |---|---|---|---|
+| skill-migration-feature | 2026-07-06 | docs/issues/skill-migration-feature/retrospective.md | Migrations-Modus im Skill implementiert (Alt → Neu Struktur, Auto-Detection, Task-ID-Mapping, Backup) |
 | skill-sdd-restructure | 2026-07-06 | docs/issues/skill-sdd-restructure/retrospective.md | Issue-zentrierte SDD-Struktur eingeführt (docs/issues/<task-id>/ + open-work.md + Context-Loading-Rules) |
 | skill-sdd-restructure-test-bootstrap | 2026-07-06 | (siehe retrospective-Erweiterung) | Test-Bootstrap + Subagent-Validierung durchgeführt, 2 übersehene superpowers-Referenzen gefunden und gefixt |
 
@@ -25,3 +27,4 @@
 - [x] Test-Bootstrap mit neuer Struktur durchgeführt (Follow-up 1)
 - [x] Subagent-Prompts syntaktisch validiert (Follow-up 2)
 - [x] open-work.md als done markiert (Follow-up 3)
+- [ ] Mini-Migration-Test durchführen (Follow-up aus skill-migration-feature Retrospektive)
