@@ -233,7 +233,7 @@ Beispiel-Tabelle (anpassen an Workspace):
 
 ## Forbidden Actions
 
-- Keine Code-/Content-Erstellung in Siblings ohne approved Plan (`docs/superpowers/plans/`).
+- Keine Code-/Content-Erstellung in Siblings ohne approved Plan (`docs/issues/<task-id>/plan.md`).
 - Keine Zerstörung existierender `.git/`-Verzeichnisse in Siblings.
 - Keine MCP-Aktivierung ohne User-Freigabe.
 - Keine Änderungen an `.opencode/`-Struktur ohne Meta-Repo-Commit.
@@ -245,16 +245,28 @@ Neue Sibling-Repos folgen dem Template in `references/sibling-template.md` (des 
 
 - `AGENTS.md` mit AI Agent Onboarding, Workstream-Fokus, Decisions-Hinweis
 - `docs/ai/` Baum (10 Dateien: README, project-context, architecture, best-practices, decisions, known-issues, fixes, validation, changelog, handoffs/)
-- `docs/superpowers/` (specs/, plans/, explanations/, retrospectives/)
+- `docs/issues/` (pro Task ein Ordner mit spec.md, plan.md, context/, retrospective.md, explanation.md)
 - `docs/decisions/`
 - `README.md`, `LICENSE` (per User-Entscheidung), `.gitignore`
 - Bei Asset-Repos: `.gitattributes` für Git-LFS, `license-tracking.md`
 
-## Superpowers Plan-Ablage
+## Issues-Struktur (Spec-Driven Development)
 
-Specs und Plaene liegen im Meta-Repo unter `docs/superpowers/specs/` und `docs/superpowers/plans/`. Retrospektiven und Explanations ebenso unter `docs/superpowers/retrospectives/` und `docs/superpowers/explanations/`.
+Specs und Plaene liegen im Meta-Repo unter `docs/issues/<task-id>/`. Pro
+Task ein Ordner mit `spec.md` (Spec), `plan.md` (Plan), `context/`
+(relevante Doku-Abschnitte), `retrospective.md` (nach Abschluss) und
+`explanation.md` (nach Abschluss).
 
-Jede Spezifikation / jeder Plan hat Datum + Topic-Slug. Diese müssen identisch sein zwischen Plan, Retrospektive und Explanation (z.B. `2026-06-27-video-blog-setup`).
+Der zentrale Index `docs/ai/open-work.md` listet alle offenen Tasks (siehe
+`references/open-work-template.md`).
+
+**Task-ID-Konvention:** `<kurzer-slug>` (Kleinbuchstaben, Wörter mit `-`
+getrennt, max 30 Zeichen, kein Datum-Präfix — das Datum steht im Git).
+Beispiele: `video-blog-setup`, `auth-token-refresh`, `ui-redesign`.
+
+**Context-Loading-Rules:** Agenten laden beim Onboarding `open-work.md`,
+wählen einen Task, und laden NUR den `docs/issues/<task-id>/`-Ordner — nicht
+alle Issues oder alle `docs/ai/`-Dateien gleichzeitig.
 
 ## AI Agent Onboarding
 
@@ -262,9 +274,11 @@ Neue Agenten im Workspace lesen zuerst:
 1. `AGENTS.md` (diese Datei)
 2. `docs/ai-rules.md`
 3. `docs/<DOMAIN>-rules.md`
-4. `docs/ai/project-context.md`
-5. Das `AGENTS.md` des aktiven Siblings (bei Sibling-Arbeit)
-6. Die relevante Spec / den relevanten Plan unter `docs/superpowers/`
+4. `docs/ai/open-work.md` (welche Tasks sind offen? Task wählen)
+5. `docs/ai/project-context.md`
+6. Das `AGENTS.md` des aktiven Siblings (bei Sibling-Arbeit)
+7. Den ausgewählten Task-Ordner `docs/issues/<task-id>/` (nur diesen,
+   nicht alle Issues)
 
 Erst danach darf der Agent Änderungen planen oder ausführen.
 
@@ -318,7 +332,7 @@ Siehe jeweiliges `<SIBLING>/LICENSE`.
 
 ## Setup
 
-Siehe `<META_REPO_NAME>/docs/superpowers/plans/YYYY-MM-DD-<WORKSPACE_NAME>-setup-plan.md`.
+Siehe `<META_REPO_NAME>/docs/issues/<workspace-name>-setup/plan.md`.
 ```
 
 ---
@@ -394,10 +408,10 @@ Generelle AI-Regeln, projektunabhängig. Inhalt: Scope Guards, Superpowers Rules
 
 ## Superpowers Rules
 
-- **Plans first:** Keine Code- oder Content-Erstellung ohne approved Plan unter `docs/superpowers/plans/`.
+- **Plans first:** Keine Code- oder Content-Erstellung ohne approved Plan unter `docs/issues/<task-id>/plan.md`.
 - **Blind-Spot Review:** Jeder Plan wird vor Umsetzung von `review-plan-blindspots` geprüft.
 - **Small Diffs:** Subagents halten Diffs klein und reviewable.
-- **Retrospect:** Nach jeder Iteration wird retro-spektiert unter `docs/superpowers/retrospectives/`.
+- **Retrospect:** Nach jeder Iteration wird retro-spektiert unter `docs/issues/<task-id>/retrospective.md`.
 - **Explain-Location:** Am Ende einer Iteration wird eine Explanation-Datei geschrieben.
 
 ## File-Change Rules
@@ -482,7 +496,7 @@ Dieses Verzeichnis enthält die Workspace-Level-Doku des Meta-Repos. Sibling-spe
 1. `ai-rules.md` — generelle Regeln
 2. `<DOMAIN>-rules.md` — projektspezifische Regeln
 3. `ai/project-context.md`, `ai/architecture.md`, `ai/validation.md` — aktueller Stand
-4. Bei Feature-Arbeit: relevante `superpowers/plans/` bzw. `superpowers/specs/`
+4. Bei Feature-Arbeit: relevante `docs/issues/<task-id>/plan.md` bzw. `docs/issues/<task-id>/spec.md`
 5. Bei unklarem Kontext: `ai/decisions.md` und `decisions/`-ADRs
 ```
 
@@ -561,7 +575,7 @@ Dieser Workspace folgt dem Muster von:
 ## Workspace-Architektur
 
 - **Meta-Repo** (`<META_REPO_NAME>`): OpenCode-Config (`.opencode/`), Agents, Workspace-Scripts, Workspace-Level-Docs.
-- **Sibling-Repos**: jeweils eigenes Git, eigene `AGENTS.md`, voller `docs/ai/`-Baum, `docs/superpowers/`, projektspezifische Doku.
+- **Sibling-Repos**: jeweils eigenes Git, eigene `AGENTS.md`, voller `docs/ai/`-Baum, `docs/issues/`, projektspezifische Doku.
 - **Koordination**: Orchestrator im Meta-Repo delegiert an Subagents. Jeder Subagent arbeitet in genau einem Sibling.
 - **Context-Window-Management**: nur aktives Sibling's `AGENTS.md` + `docs/ai/` laden.
 
@@ -585,7 +599,7 @@ Dieser Workspace folgt dem Muster von:
 Wird nach ersten Iterationen befüllt.
 
 Bisherige Konventionen:
-- Plans first (`docs/superpowers/plans/`)
+- Plans first (`docs/issues/<task-id>/plan.md`)
 - Small Diffs
 - Pro-Repo-Commits
 - Validation vor Commit
@@ -714,8 +728,8 @@ Alle nicht-trivialen Änderungen im Meta-Repo werden hier protokolliert.
 - Meta-Repo angelegt (`<META_REPO_NAME>/`)
 - OpenCode-Config (`.opencode/opencode.json`, `.opencode/agents/`)
 - Workspace-Scripts (`scripts/workspace_check.sh`, `workspace_status.sh`)
-- Doku-Bäume (`docs/ai/`, `docs/superpowers/`, `docs/decisions/`)
-- Setup-Plan geschrieben (`docs/superpowers/plans/YYYY-MM-DD-<WORKSPACE_NAME>-setup-plan.md`)
+- Doku-Bäume (`docs/ai/`, `docs/issues/`, `docs/decisions/`)
+- Setup-Plan geschrieben (`docs/issues/<workspace-name>-setup/plan.md`)
 - Initialer Commit im Meta-Repo
 ```
 
@@ -727,27 +741,25 @@ Leere Datei, hält das Verzeichnis in Git.
 
 ---
 
-### `docs/superpowers/specs/.gitkeep`
+### `docs/issues/.gitkeep` und `docs/issues/<workspace-name>-setup/`
 
-Leere Datei.
+Pro Task ein Ordner: `docs/issues/<task-id>/` mit `spec.md`, `plan.md`,
+`context/`, und nach Abschluss `retrospective.md` + `explanation.md`.
+Erster Task beim Setup: `<workspace-name>-setup` mit `plan.md` (siehe
+`references/plan-template.md`).
 
----
+```
+docs/issues/
+├── .gitkeep
+└── <workspace-name>-setup/
+    ├── spec.md              (optional beim Setup)
+    ├── plan.md              (siehe references/plan-template.md)
+    └── context/
+        └── .gitkeep
+```
 
-### `docs/superpowers/plans/YYYY-MM-DD-<WORKSPACE_NAME>-setup-plan.md`
-
-Siehe `references/plan-template.md`.
-
----
-
-### `docs/superpowers/explanations/.gitkeep`
-
-Leere Datei.
-
----
-
-### `docs/superpowers/retrospectives/.gitkeep`
-
-Leere Datei.
+Zentraler Index: `docs/ai/open-work.md` (siehe
+`references/open-work-template.md`).
 
 ---
 

@@ -1,6 +1,6 @@
 # Setup Plan Template Reference
 
-Struktur-Template für den Workspace-Setup-Plan. Wird in **Phase A** erstellt und liegt im Meta-Repo unter `docs/superpowers/plans/YYYY-MM-DD-<WORKSPACE_NAME>-setup-plan.md`.
+Struktur-Template für den Workspace-Setup-Plan. Wird in **Phase A** erstellt und liegt im Meta-Repo unter `docs/issues/<workspace-name>-setup/plan.md`.
 
 Platzhalter:
 - `<WORKSPACE_NAME>` — Workspace-Name
@@ -17,9 +17,10 @@ Platzhalter:
 # Plan: <WORKSPACE_NAME> Workspace Setup
 
 - **Datum:** YYYY-MM-DD
+> **Task-ID:** <workspace-name>-setup
 - **Status:** draft
 - **Vorbilder:** <VORBILD_PROJEKTE>
-- **Topic-Slug:** YYYY-MM-DD-<WORKSPACE_NAME>-setup
+- **Task-ID:** <workspace-name>-setup
 - **Phasen:** A (Meta-Repo) — B (Siblings) — C (Validation) — D (erster Workflow, später)
 
 ## 1. Ziel
@@ -34,14 +35,14 @@ Bezug zu Vorbildern: <VORBILD_PROJEKTE> — welches Muster wird übernommen, was
 - Meta-Repo `<META_REPO_NAME>` angelegt unter `<PARENT_DIR>/<WORKSPACE_NAME>/`
 - OpenCode-Config (`.opencode/opencode.json`, `.opencode/agents/*`)
 - Workspace-Scripts (`scripts/workspace_check.sh`, `scripts/workspace_status.sh`)
-- Doku-Bäume (`docs/ai/`, `docs/superpowers/`, `docs/decisions/`)
+- Doku-Bäume (`docs/ai/`, `docs/issues/`, `docs/decisions/`)
 - `AGENTS.md`, `README.md`, `workspace.yml`, `.gitignore`
 - Initialer Commit im Meta-Repo
 - Dieser Plan wurde in Phase A geschrieben
 
 ## 3. Phase B — Sibling-Repos einrichten
 
-Für jedes Sibling: Repo anlegen (falls neu) oder erweitern (falls bestehend, `.git/` nicht zerstören), dann `AGENTS.md`, `docs/ai/`-Baum (10 Dateien), `docs/superpowers/`, `docs/decisions/`, ggf. `docs/product/`, `docs/technical/`, `README.md`, `LICENSE` (per User-Entscheid), `.gitignore`, ggf. `.gitattributes` und `license-tracking.md` (Asset-Repo). Pro Repo ein Commit. Danach Meta-Repo-Updates (workspace.yml, Scripts, opencode.json MCP, Orchestrator-Standards, validation.md QA-Checkliste, project-context.md, changelog.md, README.md).
+Für jedes Sibling: Repo anlegen (falls neu) oder erweitern (falls bestehend, `.git/` nicht zerstören), dann `AGENTS.md`, `docs/ai/`-Baum (10 Dateien), `docs/issues/`, `docs/decisions/`, ggf. `docs/product/`, `docs/technical/`, `README.md`, `LICENSE` (per User-Entscheid), `.gitignore`, ggf. `.gitattributes` und `license-tracking.md` (Asset-Repo). Pro Repo ein Commit. Danach Meta-Repo-Updates (workspace.yml, Scripts, opencode.json MCP, Orchestrator-Standards, validation.md QA-Checkliste, project-context.md, changelog.md, README.md).
 
 ### 3.1 <SIBLING_1> (bestehend erweitern / neu anlegen)
 
@@ -52,7 +53,7 @@ Für jedes Sibling: Repo anlegen (falls neu) oder erweitern (falls bestehend, `.
 - **Zu erstellende Dateien:**
   - `AGENTS.md` (Workstream-Fokus, AI Onboarding, Naming-Collision falls relevant)
   - `docs/ai/` (10 Dateien — siehe sibling-template.md)
-  - `docs/superpowers/` (specs/, plans/, explanations/, retrospectives/ je .gitkeep)
+  - `docs/issues/.gitkeep` (pro Task ein Ordner mit spec.md, plan.md, context/)
   - `docs/decisions/.gitkeep`
   - `docs/product/README.md` (falls applicable)
   - `docs/technical/README.md` (falls applicable)
@@ -119,8 +120,8 @@ Phase D beschreibt den ersten echten Feature-Workflow im Workspace — plan, rev
 - `docs/ai/known-issues.md` im Meta-Repo: Skeleton-Constraint als Known-Issue
 - Pro Sibling `docs/ai/changelog.md`: Skeleton-Eintrag
 - `docs/ai/project-context.md`: Phase A Status, dann Phase B Status
-- Retrospektive unter `docs/superpowers/retrospectives/YYYY-MM-DD-<WORKSPACE_NAME>-setup-retro.md`
-- Explanation unter `docs/superpowers/explanations/YYYY-MM-DD-<WORKSPACE_NAME>-setup-location.md`
+- Retrospektive unter `docs/issues/<workspace-name>-setup/retrospective.md`
+- Explanation unter `docs/issues/<workspace-name>-setup/explanation.md`
 
 ## 9. Entscheide (beantwortet) / Offene Fragen an <User>
 
@@ -174,7 +175,7 @@ Phase D beschreibt den ersten echten Feature-Workflow im Workspace — plan, rev
 ## Hinweise zur Nutzung
 
 - Das Datum in Zeile 1 MUSS identisch mit dem Datum in der späterigen Retrospektive und Explanation sein.
-- Der Topic-Slug MUSS identisch sein zwischen Plan, Retrospektive (`YYYY-MM-DD-<WORKSPACE_NAME>-setup-retro.md`) und Explanation (`YYYY-MM-DD-<WORKSPACE_NAME>-setup-location.md`).
+- Die Task-ID MUSS identisch sein zwischen Plan (`plan.md`), Retrospektive (`retrospective.md`) und Explanation (`explanation.md`) — alle im selben `docs/issues/<task-id>/`-Ordner.
 - Offene Fragen müssen EXPLIZIT formuliert sein — der User muss sie einzeln beantworten können.
 - Nach Blind-Spot-Review: alle `kritisch` / `mittlere` Befunde in Abschnitt 11 dokumentieren, mit Verweis darauf, wo im Plan sie eingearbeitet wurden.
 - Nach User-Freigabe: Status von `draft` -> `approved` ändern und Datum der Freigabe notieren.

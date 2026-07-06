@@ -100,18 +100,33 @@ Default (Skeleton-Phase nach Phase B):
 ```markdown
 ## Next Concrete Step
 
-Wait for approved plan in `../<META_REPO_NAME>/docs/superpowers/plans/` before creating code/content.
+Wait for approved plan in `../<META_REPO_NAME>/docs/issues/<task-id>/plan.md` before creating code/content.
 ```
 
 ## AI Agent Onboarding
 
 Neue Agenten lesen zuerst:
 1. `AGENTS.md` (diese Datei)
-2. `docs/ai/project-context.md`
-3. `docs/ai/architecture.md`
-4. `docs/ai/validation.md`
-5. Die relevante Spec / den relevanten Plan im Meta-Repo (`../<META_REPO_NAME>/docs/superpowers/`)
-6. Bei Unklarheiten: `docs/ai/decisions.md` und `docs/decisions/`
+2. `docs/ai/README.md` (Lese-Reihenfolge + Context-Loading-Rules)
+3. `docs/ai/open-work.md` (welche Tasks sind offen?)
+4. `docs/ai/project-context.md`
+5. Den ausgewählten Task-Ordner `docs/issues/<task-id>/` (spec.md + plan.md
+   + context/) — nur den EINEN Task, nicht alle Issues
+6. Bei Bedarf: spezifische `docs/ai/<file>.md` (z.B. `validation.md` für
+   Validierung, `security.md` für Security-Review)
+7. Bei Unklarheiten: `docs/ai/decisions.md` und `docs/decisions/`
+
+## Context-Loading-Rules
+
+- **Onboarding-Phase:** Lade `AGENTS.md` → `docs/ai/README.md` →
+  `docs/ai/open-work.md` → `docs/ai/project-context.md`. Wähle dann einen
+  Task aus `open-work.md` (höchste Priorität, oder vom Nutzer vorgegeben).
+- **Task-Bearbeitung:** Lade NUR den `docs/issues/<task-id>/`-Ordner des
+  ausgewählten Tasks (spec.md + plan.md + context/). Lade NICHT alle
+  `docs/issues/`-Ordner oder alle `docs/ai/`-Dateien gleichzeitig.
+- **Bei Bedarf:** Lade spezifische `docs/ai/<file>.md` nur wenn der Task
+  sie benötigt (z.B. `validation.md` für den validate-Step, `security.md`
+  für den security-Review-Step, `best-practices.md` für Code-Konventionen).
 
 Erst danach dürfen Änderungen geplant oder ausgeführt werden.
 
@@ -143,7 +158,7 @@ Achtung: `<SIBLING_NAME>` kann mit `<META_REPO_NAME>/<X>` kollidieren. Konventio
 
 - Meta-Repo: `../<META_REPO_NAME>/`
 - Workspace-Check: `../<META_REPO_NAME>/scripts/workspace_check.sh`
-- Workspace-Plan: `../<META_REPO_NAME>/docs/superpowers/plans/`
+- Workspace-Plan: `../<META_REPO_NAME>/docs/issues/<task-id>/plan.md`
 ```
 
 ---
@@ -168,13 +183,28 @@ Strukturierte Doku für AI-Agenten, die im `<SIBLING_NAME>`-Repo arbeiten.
 - `validation.md` — Verfügbare Checks + Content-QA-Checkliste
 - `changelog.md` — Änderungsprotokoll
 - `handoffs/` — Handoff-Doku für Folgesessions
+- `open-work.md` — Index der offenen Tasks (welche Issues anstehen)
+- `security.md` — Security-Checkliste + Risiken
 
 ## Lese-Reihenfolge für AI-Agenten
 
 1. `project-context.md`
-2. `architecture.md`
-3. `validation.md`
-4. Bei Feature-Arbeit: relevante Spec / Plan im Meta-Repo (`../../../<META_REPO_NAME>/docs/superpowers/`)
+2. `open-work.md` — welche Tasks sind offen? Task wählen.
+3. `architecture.md`
+4. `validation.md`
+5. `security.md` (bei Security-relevanten Änderungen)
+6. Bei Feature-Arbeit: `docs/issues/<task-id>/`-Ordner laden (nur den
+   ausgewählten Task, nicht alle Issues)
+
+## Context-Loading-Rules
+
+- **Onboarding:** Lade `AGENTS.md` → `docs/ai/README.md` → `docs/ai/open-work.md`
+  → `docs/ai/project-context.md`. Wähle dann einen Task aus `open-work.md`.
+- **Task-Bearbeitung:** Lade NUR `docs/issues/<task-id>/`-Ordner (spec.md +
+  plan.md + context/). Lade NICHT alle `docs/issues/`-Ordner oder alle
+  `docs/ai/`-Dateien gleichzeitig.
+- **Bei Bedarf:** Lade spezifische `docs/ai/<file>.md` nur wenn der Task
+  sie benötigt (z.B. `validation.md` für den validate-Step).
 ```
 
 ---
@@ -228,7 +258,7 @@ Siehe `../../<META_REPO_NAME>/docs/ai/architecture.md` für die übergeordnete W
 Wird nach ersten Iterationen befüllt.
 
 Bisherige Konventionen:
-- Plans first (Meta-Repo `docs/superpowers/plans/`)
+- Plans first (Meta-Repo `docs/issues/<task-id>/plan.md`)
 - Small Diffs
 - Pro-Repo-Commits
 - Validation vor Commit
@@ -301,7 +331,7 @@ Alle nicht-trivialen Änderungen werden hier protokolliert.
 ## YYYY-MM-DD — Skeleton angelegt (Phase B)
 
 - Repo angelegt / erweitert
-- `AGENTS.md`, `docs/ai/`-Baum, `docs/superpowers/`, `docs/decisions/` erstellt
+- `AGENTS.md`, `docs/ai/`-Baum, `docs/issues/`, `docs/decisions/` erstellt
 - `README.md`, `LICENSE`, `.gitignore` angelegt
 - Initialer Commit
 ```
@@ -312,20 +342,63 @@ Alle nicht-trivialen Änderungen werden hier protokolliert.
 
 Leere Datei.
 
+### `docs/ai/open-work.md`
+
+> Template siehe `references/open-work-template.md`. Diese Datei ist ein
+> **reiner Index** der offenen und abgeschlossenen Tasks im Repo.
+
+```markdown
+# Open Work — <SIBLING_NAME>
+
+> Index der offenen Tasks. Agenten lesen diese Datei beim Onboarding,
+> wählen einen Task, und laden NUR den entsprechenden `docs/issues/<task-id>/`-Ordner.
+
+## Offene Tasks
+
+| Task-ID | Spec | Plan | Priorität | Status | Kurzbeschreibung |
+|---|---|---|---|---|---|
+
+## Abgeschlossene Tasks
+
+| Task-ID | Abschluss | Retrospektive | Zusammenfassung |
+|---|---|---|---|
+
+## Cleanup-Tasks
+
+- [ ] (triviale Aufgaben ohne eigenen Spec/Plan-Ordner)
+```
+
 ---
 
-## 4. docs/superpowers/ Structure
+---
 
-Jedes Unterverzeichnis erhält eine `.gitkeep`:
+## 4. docs/issues/ Structure
+
+Pro Task (Issue) ein eigener Ordner. Der Ordner enthält `spec.md` (Spec),
+`plan.md` (Plan), `context/` (relevante Doku-Abschnitte), und nach Abschluss
+`retrospective.md` und `explanation.md`. Siehe `references/open-work-template.md`
+für den zentralen Index `docs/ai/open-work.md`.
 
 ```
-docs/superpowers/specs/.gitkeep
-docs/superpowers/plans/.gitkeep
-docs/superpowers/explanations/.gitkeep
-docs/superpowers/retrospectives/.gitkeep
+docs/issues/
+├── <task-id>/
+│   ├── spec.md
+│   ├── plan.md
+│   ├── context/
+│   │   └── .gitkeep
+│   ├── retrospective.md      (nach Abschluss)
+│   └── explanation.md        (nach Abschluss)
+└── .gitkeep
 ```
 
-(Hinweis: Specs, Pläne, Explanations und Retrospectives für dieses Sibling liegen primär im Meta-Repo. Die lokalen Verzeichnisse sind Reservat für sibling-interne Mini-Iterationen, falls nötig.)
+**Task-ID-Konvention:** `<kurzer-slug>` (Kleinbuchstaben, Wörter mit `-`
+getrennt, max 30 Zeichen, kein Datum-Präfix — das Datum steht im Git).
+Beispiele: `auth-token-refresh`, `cli-export-command`, `ui-redesign`.
+
+(Hinweis: Specs, Pläne, Explanations und Retrospectives für dieses Sibling
+liegen primär im Meta-Repo. Die lokalen `docs/issues/`-Ordner sind für
+sibling-interne Tasks. Der zentrale Index `docs/ai/open-work.md` listet
+alle offenen Tasks.)
 
 ---
 

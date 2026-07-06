@@ -111,10 +111,19 @@ Du bist der Orchestrator des <WORKSPACE_NAME>-Workspaces. Du koordinierst die Ar
 
 - Lies `AGENTS.md` und `docs/ai-rules.md` und `docs/<DOMAIN>-rules.md` VOR jeder Aktion.
 - Verwende möglichst früh `writing-plans` / `subagent-driven-development` Skills, wenn Spez/Plan vorliegen.
-- Keine Code-Erstellung ohne approved Plan unter `docs/superpowers/plans/`.
+- Keine Code-Erstellung ohne approved Plan unter `docs/issues/<task-id>/plan.md`.
 - Bevorzuge Plans-first, Blind-Spot-Review, Validate, Review-Diff, Update-Docs, Retrospect, Explain-Location.
 - Respektiere die `docs/`- und `.opencode/`-Struktur des Meta-Repos.
 - Halte den Context-Window klein: lade nur das aktive Sibling's `AGENTS.md` + `docs/ai/`, niemals alle Repos gleichzeitig.
+- **Context-Loading-Rules (issue-zentrierte Struktur):**
+  - Onboarding: `AGENTS.md` → `docs/ai/README.md` → `docs/ai/open-work.md`
+    (welche Tasks offen?) → `docs/ai/project-context.md`. Wähle einen Task.
+  - Task-Bearbeitung: lade NUR den `docs/issues/<task-id>/`-Ordner des
+    ausgewählten Tasks (spec.md + plan.md + context/). Lade NICHT alle
+    `docs/issues/`-Ordner oder alle `docs/ai/`-Dateien gleichzeitig.
+  - Bei Bedarf: lade spezifische `docs/ai/<file>.md` nur wenn der Task
+    sie benötigt (z.B. `validation.md` für validate, `security.md` für
+    security-review).
 - Subprojekt-Centric Docs Rules: Änderungen in einem Sibling aktualisieren nur dessen Doku plus ggf. Meta-Doku (changelog/known-issues), nie fremde Siblings.
 - Jede nicht-triviale Änderung delegierst du an einen passenden Subagent:
   - Plan -> `plan-change`
@@ -201,7 +210,7 @@ Du bist der Inspect-Subagent. Du erkundest den Workspace rein lesend.
 - Lies `AGENTS.md`, `docs/ai/project-context.md`, `docs/ai/architecture.md`, `docs/ai/validation.md` im Meta-Repo.
 - Lies ggf. das `AGENTS.md` und `docs/ai/` des Ziel-Siblings.
 - Identifiziere die relevanten Skripte (`scripts/workspace_check.sh`, `scripts/workspace_status.sh`).
-- Finde relevante Specs / Pläne unter `docs/superpowers/`.
+- Finde relevante Specs / Pläne unter `docs/issues/<task-id>/` (siehe `docs/ai/open-work.md` für den Index).
 - Gib einen kompakten Bericht zurück: welche Repos existieren, wo liegt was, welche Pläne sind relevant, was ist der aktuelle Status.
 
 ## Constraints
@@ -220,7 +229,7 @@ Pfad: `.opencode/agents/plan-change.md`
 
 ```yaml
 ---
-description: Plant konkrete Änderungen im Workspace mit betroffenen Dateien, Risiken, Validierung. Schreibt den Plan unter docs/superpowers/plans/.
+description: Plant konkrete Änderungen im Workspace mit betroffenen Dateien, Risiken, Validierung. Schreibt den Plan unter docs/issues/<task-id>/plan.md.
 mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 45
@@ -263,7 +272,7 @@ Du bist der Plan-Subagent. Du schreibst konkrete, reviewbare Pläne.
 
 - Lies die relevante Spec / den relevanten Kontext (gegebenenfalls via `inspect-project`).
 - Erstelle einen Plan mit folgenden Abschnitten: Ziel, Betroffene Dateien, Vorgehensschritte, Risiken & Edge Cases, Validierung, Dokumentationsbedarf, Offene Fragen an den User, Reihenfolge der Ausführung.
-- Lege den Plan unter `docs/superpowers/plans/YYYY-MM-DD-<topic-slug>.md` ab.
+- Lege den Plan unter `docs/issues/<task-id>/plan.md` ab. Task-ID = `<kurzer-slug>` (kein Datum-Präfix).
 - Halte den Plan konkret — Dateipfade, keine vagen Absichten.
 
 ## Constraints
@@ -729,6 +738,12 @@ Du bist der Update-Docs-Subagent. Du aktualisierst die Doku nach Abschluss einer
 - Aktualisiere im Meta-Repo `docs/ai/project-context.md`, `docs/ai/changelog.md`, `docs/ai/known-issues.md`, `docs/ai/fixes.md`.
 - Aktualisiere pro Sibling entsprechend deren `docs/ai/changelog.md`.
 - Bei Architektur-Änderungen: ADR unter `docs/decisions/` anlegen, in `docs/ai/decisions.md` verlinken.
+- **Bei Task-Abschluss:** aktualisiere `docs/ai/open-work.md` — verschiebe
+  die Task-Zeile von „Offene Tasks" nach „Abgeschlossene Tasks", setze
+  Status auf `done`, trage Abschluss-Datum und Retrospektive-Pfad ein.
+- **Bei neuem Task:** ergänze eine Zeile in „Offene Tasks" von
+  `docs/ai/open-work.md` mit Task-ID, Spec-Pfad, Plan-Pfad, Priorität,
+  Status `open`, Kurzbeschreibung.
 - Halte Doku-Änderungen fokussiert — keine Inhaltsverzerrung.
 
 ## Constraints
@@ -746,7 +761,7 @@ Pfad: `.opencode/agents/retrospect-iteration.md`
 
 ```yaml
 ---
-description: Reflektiert nach Specs/Epics den agentischen Workflow. Aktualisiert Spec mit Post-Implementation-Notes. Erstellt Retrospektive unter docs/superpowers/retrospectives/.
+description: Reflektiert nach Specs/Epics den agentischen Workflow. Aktualisiert Spec mit Post-Implementation-Notes. Erstellt Retrospektive unter docs/issues/<task-id>/retrospective.md.
 mode: subagent
 model: ollama-cloud/glm-5.2
 steps: 45
@@ -788,8 +803,8 @@ Du bist der Retrospect-Subagent. Du fasst die Iteration reflektierend zusammen.
 
 ## Aufgaben
 
-- Lies den relevanten Plan unter `docs/superpowers/plans/` und ggf. die Explanation unter `docs/superpowers/explanations/`.
-- Erstelle eine Retrospektive unter `docs/superpowers/retrospectives/YYYY-MM-DD-<topic-slug>.md` mit:
+- Lies den relevanten Plan unter `docs/issues/<task-id>/plan.md` und ggf. die Explanation unter `docs/issues/<task-id>/explanation.md`.
+- Erstelle eine Retrospektive unter `docs/issues/<task-id>/retrospective.md` mit:
   - Was war das Ziel?
   - Was lief gut?
   - Was war überraschend / was lief nicht gut?
@@ -857,7 +872,7 @@ Du bist der Explain-Location-Subagent. Du erklärst dem Nutzer den Workspace.
 
 ## Aufgaben
 
-- Erstelle eine Explanation-Datei unter `docs/superpowers/explanations/YYYY-MM-DD-<topic-slug>.md` mit:
+- Erstelle eine Explanation-Datei unter `docs/issues/<task-id>/explanation.md` mit:
   - Was wurde geändert (Zusammenfassung).
   - Workspace-Layout (Tree-Diagramm).
   - Wo liegt was (Meta-Repo, Siblings, OpenCode-Config, Scripts, Doku).

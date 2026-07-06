@@ -36,19 +36,19 @@ Auch implizit: wenn der Nutzer ein neues Projekt mit mehreren Subprojekten besch
 Der Skill implementiert den vollstaendigen Learning Feedback Loop:
 
 1. **Interview-Phase** — 16 Fragen (Workspace-Name, Parent-Dir, Siblings, Vorbildprojekte, Tool-Stack, Lizenzen, MCPs, Asset-Repo, Naming-Collision, **Projekttyp** + Content-QA-Checkliste, **Security-Risiko-Signale** + Security-Checkliste, Projekt-Standards, Skills/MCPs, Existing-Repos, Pattern-Typ). Der Projekttyp steuert Test-Runner und QA-Checkliste (`docs/ai/validation.md`); die Risiko-Signale steuern die Security-Checkliste (`docs/ai/security.md`) und die `<PROJECT_SECURITY_BASH_ALLOW>`-Scanner im `security-review`-Subagent.
-2. **Phase A: Meta-Repo-Skeleton + Setup-Plan** — Meta-Repo anlegen (`.opencode/`, 10 Agenten, `AGENTS.md`, `workspace.yml`, `docs/ai/`-Baum, `docs/superpowers/plans/` mit Plan, `scripts/workspace_check.sh` + `workspace_status.sh`).
+2. **Phase A: Meta-Repo-Skeleton + Setup-Plan** — Meta-Repo anlegen (`.opencode/`, 10 Agenten, `AGENTS.md`, `workspace.yml`, `docs/ai/`-Baum, `docs/issues/<workspace-name>-setup/` mit `plan.md`, `scripts/workspace_check.sh` + `workspace_status.sh`).
 3. **Testing-Strategy Integration** — Aus dem Projekttyp (Frage 11) die passende QA-Checkliste aus `references/testing-strategy-templates.md` holen, `<QA_CHECKLIST>` in `docs/ai/validation.md` füllen, `<PROJECT_SPECIFIC_BASH_ALLOW>` in den Subagenten setzen. Bei `other` oder nicht treffendem Typ: `websearch` nach aktuellen Best Practices, Custom-Template bauen, Nutzer-Freigabe einholen.
 4. **Security-Review Integration** — Aus dem Projekttyp (Frage 11) + Risiko-Signalen (Frage 12) die passende Security-Checkliste aus `references/security-review-templates.md` holen, `<SECURITY_CHECKLIST>` in `docs/ai/security.md` (neue Datei) füllen, `<PROJECT_SECURITY_BASH_ALLOW>` im neuen `security-review.md`-Subagenten setzen. Bei `other` oder Custom: `websearch` nach aktuellen Security-Best-Practices, Custom-Template, Nutzer-Freigabe. Der `security-review`-Subagent wird IMMER gebootet — er ist ein fester Workflow-Schritt, nicht optional.
 5. **Blind-Spot-Review** — Plan von `review-plan-blindspots` auf uebersehene Risiken pruefen lassen, alle kritischen/mittleren Hinweise einarbeiten.
 6. **Nutzer-Freigabe** — Plan + offene Fragen dem Nutzer vorlegen, auf Antworten warten.
-7. **Phase B: Sibling-Repos** — Pro Sibling: `git init`, `AGENTS.md` nach Template, vollstaendiger `docs/ai/`-Baum, `docs/superpowers/`, `docs/product/` + `docs/technical/` falls zutreffend, README, LICENSE, `.gitignore`, ggf. `.gitattributes` + `license-tracking.md` fuer Asset-Repos. Danach Meta-Repo-Updates (workspace.yml `is_git_repo`, workspace_status.sh Pfadfix, workspace_check.sh Skeleton-Constraint, opencode.json MCP-Block, orchestrator.md Projekt-Standards, validation.md Content-QA-Checkliste, project-context, changelog, README). WICHTIG: bei 4+ Siblings in mehrere Subagent-Laeufe aufteilen (max ~2 neue Repos pro Lauf).
+7. **Phase B: Sibling-Repos** — Pro Sibling: `git init`, `AGENTS.md` nach Template, vollstaendiger `docs/ai/`-Baum, `docs/issues/` (SDD issue-zentriert), `docs/product/` + `docs/technical/` falls zutreffend, README, LICENSE, `.gitignore`, ggf. `.gitattributes` + `license-tracking.md` fuer Asset-Repos. Danach Meta-Repo-Updates (workspace.yml `is_git_repo`, workspace_status.sh Pfadfix, workspace_check.sh Skeleton-Constraint, opencode.json MCP-Block, orchestrator.md Projekt-Standards, validation.md Content-QA-Checkliste, project-context, changelog, README). WICHTIG: bei 4+ Siblings in mehrere Subagent-Laeufe aufteilen (max ~2 neue Repos pro Lauf).
 8. **Validate** — **Nur Struktur-Checks**: `./scripts/workspace_check.sh` muss PASS (exit 0), `workspace_status.sh` alle Repos `exists=yes` + `git=yes`, alle Repos clean, `bash -n`, `python3 -m json.tool`. KEINE funktionalen Tests — die macht Schritt 9 (`Test`).
 9. **Test** — `test-feature`-Subagent läuft IMMER (fester Schritt, symmetrisch zu `security-review`). Liest `docs/ai/validation.md`, führt Lint/Typecheck + Unit/Integration/E2E-Tests aus. Bei reinen Docs/Config-Änderungen: `[skip: diff touches no code]`. Fehlende Tests für neue Funktionen werden als `[fail: no tests for X]` reportet — `implement-change` muss sie schreiben. FAIL blockiert den Workflow (vor `security-review`). Subagent reportet nur, schreibt keine Tests.
 10. **Security-Review** — `security-review`-Subagent läuft IMMER (fester Schritt). Liest `docs/ai/security.md`, führt universelle Baseline (`gitleaks`, `semgrep`, SCA) + projekttypspezifische Checks aus. Kritische Findings blockieren den Workflow — zurück zu `implement-change`. Keine DAST-Scans gegen Production (nur Staging).
 11. **Review-Diff** — Diffs auf Bugs, fehlende Doku, Broken Links, Inkonsistenzen pruefen. Findings beheben.
 12. **Update-Docs** — project-context, changelog, known-issues, fixes aktualisieren.
-13. **Retrospect** — Lessons Learned, Follow-ups, Unsicherheiten in `docs/superpowers/retrospectives/`.
-14. **Explain-Location** — Wo, was, wie im Workspace zu finden, in `docs/superpowers/explanations/`.
+13. **Retrospect** — Lessons Learned, Follow-ups, Unsicherheiten in `docs/issues/<task-id>/retrospective.md`.
+14. **Explain-Location** — Wo, was, wie im Workspace zu finden, in `docs/issues/<task-id>/explanation.md`.
 
 ## Skill-Struktur
 
@@ -58,7 +58,7 @@ workspace-bootstrap/
 ├── README.md                   (diese Datei)
 └── references/
     ├── meta-repo-structure.md  (Meta-Repo Dateibaum + Content-Templates)
-    ├── sibling-template.md     (Sibling AGENTS.md + docs/ai/ + docs/superpowers/ Templates)
+    ├── sibling-template.md     (Sibling AGENTS.md + docs/ai/ + docs/issues/ Templates)
     ├── workspace-scripts.md    (workspace_check.sh + workspace_status.sh Templates)
     ├── agent-templates.md      (10 Agenten .md Templates mit permission:-Frontmatter)
     ├── plan-template.md        (Setup-Plan Struktur-Template)
@@ -71,7 +71,7 @@ workspace-bootstrap/
 
 - `SKILL.md` — Hauptanweisung, wird geladen wenn der Skill triggert. Enthaelt Interview-Fragen, Workflow-Schritte, Critical Rules.
 - `references/meta-repo-structure.md` — Vollstaendiger Meta-Repo-Dateibaum mit Content-Templates fuer jede Datei. Wird in Phase A gelesen.
-- `references/sibling-template.md` — Sibling-Repo-Template (AGENTS.md, `docs/ai/`-Baum, `docs/superpowers/`, README, LICENSE, `.gitignore`, `.gitattributes`, `license-tracking.md`). Wird in Phase B gelesen.
+- `references/sibling-template.md` — Sibling-Repo-Template (AGENTS.md, `docs/ai/`-Baum, `docs/issues/`, README, LICENSE, `.gitignore`, `.gitattributes`, `license-tracking.md`). Wird in Phase B gelesen.
 - `references/workspace-scripts.md` — Generische Templates fuer `workspace_check.sh` + `workspace_status.sh` (mit YAML-Parser, Fallback-Manifest, `resolve_path`-Fix, Skeleton-Constraint). Wird in Phase A gelesen.
 - `references/agent-templates.md` — 10 Agenten-Templates (orchestrator + 9 Subagents) mit Frontmatter (`mode`, `model`, `steps`, `permissions`). Wird in Phase A gelesen.
 - `references/plan-template.md` — Setup-Plan Struktur-Template mit allen Abschnitten (Ziel, Phasen A-D, Risiken, Validierung, Doku, Entscheide, Blind-Spot-Review-Ergebnisse). Wird in Phase A gelesen.

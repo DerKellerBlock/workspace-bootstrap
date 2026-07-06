@@ -9,7 +9,7 @@ description: Bootstrap a new multi-repo workspace with meta-repo, sibling repos,
 
 Sets up a new multi-repo workspace following a proven pattern:
 - **Meta-Repo** for workspace coordination (OpenCode config, agents, workspace.yml, validation scripts, workspace-level docs)
-- **Sibling-Repos** with own Git for each subproject (AGENTS.md, full docs/ai/ tree, docs/superpowers/, project-specific docs)
+- **Sibling-Repos** with own Git for each subproject (AGENTS.md, full docs/ai/ tree, docs/issues/ (issue-zentrierte SDD-Struktur), project-specific docs)
 - **Learning Feedback Loop** as the workflow: plan -> review-blindspots -> implement -> validate -> review-diff -> update-docs -> retrospect -> explain-location
 - **Context-Window small** by loading only the active subproject's AGENTS.md + docs/ai/, not all repos at once
 
@@ -105,7 +105,7 @@ The workflow follows the same loop proven in nak-hopper-game: plan -> review-bli
 1. If vorbild project(s) exist: read their structure (`.opencode/`, `AGENTS.md`, `workspace.yml`, `docs/ai/`, `scripts/`) to understand the pattern. If no vorbild projects exist, use the default pattern from this skill (Meta-Repo + Siblings with full docs/ai/ tree) as the internal reference — the templates in references/ ARE the pattern.
 2. Create meta-repo skeleton — see `references/meta-repo-structure.md` for the complete file tree and content templates.
 3. Git init + initial commit in meta-repo.
-4. Write the setup plan to `meta/docs/superpowers/plans/YYYY-MM-DD-<workspace-name>-setup-plan.md` — see `references/plan-template.md`.
+4. Write the setup plan to `meta/docs/issues/<workspace-name>-setup/plan.md` — see `references/plan-template.md`. Task-ID = `<workspace-name>-setup` (kein Datum-Präfix).
    - The plan must cover Phase B (each sibling), Phase C (validation), Phase D (first workflow, not yet executed)
    - The plan must list open questions for the user (from the Interview Phase that weren't answered yet)
 
@@ -202,7 +202,7 @@ For each sibling (see `references/sibling-template.md`):
 2. If new: `git init`
 3. Create `AGENTS.md` from the sibling template (with AI Agent Onboarding, Decisions hint, Naming Collision Note if applicable)
 4. Create full `docs/ai/` tree (10 files: README, project-context, architecture, best-practices, decisions, known-issues, fixes, validation, changelog, handoffs/.gitkeep)
-5. Create `docs/superpowers/` (specs/, plans/, explanations/, retrospectives/ — each with .gitkeep)
+5. Create `docs/issues/` (issue-zentrierte SDD-Struktur: pro Task ein Ordner mit spec.md, plan.md, context/. Zentraler Index `docs/ai/open-work.md` siehe `references/open-work-template.md`)
 6. Create `docs/decisions/.gitkeep`
 7. Create project-specific docs (`docs/product/`, `docs/technical/` — depending on project type)
 8. Create `README.md`, `LICENSE` (per user decision), `.gitignore`
@@ -287,7 +287,7 @@ Update in meta-repo:
 
 ### Retrospect
 
-Create `meta/docs/superpowers/retrospectives/YYYY-MM-DD-<workspace-name>-setup-retro.md`:
+Create `meta/docs/issues/<workspace-name>-setup/retrospective.md`:
 - What was the goal?
 - What went well?
 - What was surprising / didn't go well?
@@ -301,7 +301,7 @@ Create `meta/docs/superpowers/retrospectives/YYYY-MM-DD-<workspace-name>-setup-r
 
 ### Explain-Location
 
-Create `meta/docs/superpowers/explanations/YYYY-MM-DD-<workspace-name>-setup-location.md`:
+Create `meta/docs/issues/<workspace-name>-setup/explanation.md`:
 - What was changed (summary)
 - Workspace layout (tree diagram)
 - Where to find each component (meta-repo, siblings, OpenCode config, scripts, docs)
@@ -319,13 +319,76 @@ Create `meta/docs/superpowers/explanations/YYYY-MM-DD-<workspace-name>-setup-loc
 Read these when you need the actual templates:
 
 - `references/meta-repo-structure.md` — Complete meta-repo file tree with content templates for every file. Read this when creating the meta-repo skeleton in Phase A.
-- `references/sibling-template.md` — Sibling AGENTS.md template, full docs/ai/ tree, docs/superpowers/ structure, README/LICENSE/.gitignore templates. Read this when creating sibling repos in Phase B.
+- `references/sibling-template.md` — Sibling AGENTS.md template, full docs/ai/ tree, docs/issues/ structure (issue-zentrierte SDD), README/LICENSE/.gitignore templates. Read this when creating sibling repos in Phase B.
 - `references/workspace-scripts.md` — workspace_check.sh + workspace_status.sh templates (generic, adaptable to any workspace). Read this when creating the scripts in Phase A.
 - `references/agent-templates.md` — 10 agent .md files (orchestrator + 9 subagents) with frontmatter, model assignments, permissions. Read this when creating `.opencode/agents/` in Phase A.
 - `references/plan-template.md` — Setup plan structure template. Read this when writing the plan in Phase A.
+- `references/open-work-template.md` — Template für `docs/ai/open-work.md` (zentraler Task-Index). Read this when creating the open-work index in Phase A/B.
 - `references/testing-strategy-templates.md` — Project-type-specific QA-Checklisten, test-pyramids, tools, runner commands, subagent instructions. Read this in Phase A after the user answers the project-type question (Question 11), to fill `<QA_CHECKLIST>` in `docs/ai/validation.md` and `<PROJECT_SPECIFIC_BASH_ALLOW>` in the subagent templates. Contains a Decision Tree and one template per supported type (game-godot, game-unity, game-unreal, video-content, web-app, mobile-app, api-backend, data-science, cli-tool, docs-content, other-custom). If the project type doesn't match, follow the websearch procedure described in the "Testing-Strategy Integration" section above.
 - `references/security-review-templates.md` — Project-type-specific security checklists, scanners, runner commands, subagent instructions, plus a universal baseline (gitleaks + semgrep + SCA + license compliance) and a risk rubric for add-on checks. Read this in Phase A after the user answers the security-risk question (Question 12), to fill `<SECURITY_CHECKLIST>` in `docs/ai/security.md` (new file) and `<PROJECT_SECURITY_BASH_ALLOW>` in the `security-review.md` subagent template. Contains one template per supported type (same types as testing-strategy). If the project type doesn't match or the user requests custom, follow the websearch procedure described in the "Security-Review Integration" section above.
 - `references/review-log.md` — Review-Log für den Skill: datierte Einträge mit Anlass, Methode, Fundings, bestätigten Konfigurationen mit Begründung und Quelle (URLs + Zitate). Wird bei Reviews erweitert, nicht bei Feature-Arbeit. Lesen, wenn man nachvollziehen will, warum eine Konfiguration so ist wie sie ist.
+
+## Context-Loading-Rules (Issue-zentrierte SDD-Struktur)
+
+Neue Projekte verwenden eine **issue-zentrierte Docs-Struktur** statt der
+flachen `docs/superpowers/`-Struktur. Pro Task (Issue) ein eigener Ordner:
+
+```
+docs/issues/<task-id>/
+├── spec.md          # Spec (Behavioral Contract + System Constitution)
+├── plan.md          # Plan (Actionable Task Map)
+├── context/         # Relevante Doku-Abschnitte (Kopien aus docs/ai/)
+├── retrospective.md # Nach Abschluss
+└── explanation.md   # Nach Abschluss
+```
+
+Zentraler Index: `docs/ai/open-work.md` (siehe
+`references/open-work-template.md`).
+
+### Onboarding-Phase (jeder Agent)
+
+1. `AGENTS.md` lesen
+2. `docs/ai/README.md` lesen (Lese-Reihenfolge)
+3. `docs/ai/open-work.md` lesen (welche Tasks sind offen?)
+4. `docs/ai/project-context.md` lesen (Projekt-Übersicht)
+5. Task wählen (höchste Priorität oder vom Nutzer vorgegeben)
+
+### Task-Bearbeitungs-Phase
+
+6. `docs/issues/<task-id>/spec.md` lesen
+7. `docs/issues/<task-id>/plan.md` lesen
+8. `docs/issues/<task-id>/context/*.md` lesen (nur relevante Doku-Abschnitte)
+9. Spezifische `docs/ai/<file>.md` nur bei Bedarf (z.B. `validation.md`
+   für den validate-Step, `security.md` für security-review)
+
+### Was NICHT geladen wird
+
+- Andere `docs/issues/<andere-task-id>/`-Ordner
+- Alle Specs/Pläne gleichzeitig
+- Alle `docs/ai/`-Dateien zusammen (außer wenn der Task sie explizit braucht)
+
+### Task-ID-Konvention
+
+- Format: `<kurzer-slug>` (Kleinbuchstaben, Wörter mit `-` getrennt, max 30
+  Zeichen, kein Datum-Präfix — das Datum steht im Git)
+- Beispiele: `godot-017-fix`, `auth-token-refresh`, `video-blog-setup`
+- Eindeutig pro Repo (keine Kollisionen)
+
+### `docs/ai/open-work.md` — der zentrale Index
+
+Ein **reiner Index** der offenen und abgeschlossenen Tasks. Enthält NUR
+Pfade + 1-Zeilen-Beschreibungen, niemals Spec-Inhalte. Agenten lesen diese
+Datei beim Onboarding und wählen einen Task. Größenbegrenzung: ~30-80
+Zeilen, <5 KB. Siehe `references/open-work-template.md` für das Template.
+
+### `context/` — Relevante Doku-Abschnitte
+
+Pro Task können relevante Abschnitte aus `docs/ai/`-Dateien als Kopien in
+`docs/issues/<task-id>/context/` abgelegt werden. Das verhindert, dass ein
+Agent die ganze `docs/ai/best-practices.md` laden muss, wenn er nur den
+Performance-Abschnitt braucht. Dateiname: `<source-file>-<section>.md`
+(z.B. `best-practices-performance.md`). Wird manuell durch den
+`plan-change`-Subagent beim Plan-Schreiben angelegt.
 
 ## Critical Rules
 
@@ -339,6 +402,9 @@ Read these when you need the actual templates:
 - Mark uncertain items as [unverified] in explain-location.
 - Date + Topic-Slug must be identical across Plan, Retrospective, Explanation.
 - Keep the Context-Window small: only load the active subproject's AGENTS.md + docs/ai/, not all repos.
+- **Context-Loading-Rules einhalten:** bei Task-Bearbeitung lade NUR den `docs/issues/<task-id>/`-Ordner, nicht alle Issues oder alle `docs/ai/`-Dateien gleichzeitig.
+- **Task-ID-Konvention:** `<kurzer-slug>` ohne Datum-Präfix. Das Datum steht im Git.
+- **`docs/ai/open-work.md` aktuell halten:** bei Task-Abschluss (durch `update-docs`) Status auf `done` setzen, bei neuem Task Zeile ergänzen.
 - **Testing-Strategy MUSS vor Phase B definiert sein.** Bevor Sibling-Repos angelegt werden, muss der Projekttyp (Interview-Frage 11) erfasst und die `docs/ai/validation.md` Content-QA-Checkliste aus `references/testing-strategy-templates.md` gefüllt sein (oder per `websearch` Custom-Template gebaut und vom Nutzer freigegeben). Sonst hat der `test-feature`-Subagent keine Test-Runner-Kommandos in `<PROJECT_SPECIFIC_BASH_ALLOW>` — Tests können nicht laufen, der Workflow ist test-blind. Der `test-feature`-Subagent ist ein fester Workflow-Schritt (symmetrisch zu `security-review`), immer gebootet.
 - **Keine erfundenen Test-Ergebnisse.** Wenn ein projekttyp-spezifischer Test-Runner nicht verfügbar ist (Binary fehlt, Skript nicht definiert): `[skip: <reason>]` — niemals erfinden.
 - **Security-Profile MUSS vor Phase B definiert sein.** Bevor Sibling-Repos angelegt werden, muss Interview-Frage 12 (Security-Risiken) erfasst und die `docs/ai/security.md` Security-Checkliste aus `references/security-review-templates.md` gefüllt sein (oder per `websearch` Custom-Template gebaut und vom Nutzer freigegeben). Der `security-review`-Subagent wird IMMER gebootet — er ist ein fester Workflow-Schritt, nicht optional.
@@ -346,6 +412,12 @@ Read these when you need the actual templates:
 - **Keine DAST-Scans gegen Production.** OWASP ZAP / Nuclei / Burp laufen nur gegen Staging — niemals gegen Production-URLs. Der `security-review`-Subagent lehnt Production-URLs als Scan-Ziel ab.
 
 ## Lessons Learned aus realen Workspace-Setups
+
+> **Hinweis:** Diese Lessons-Learned-Sektion dokumentiert die alte
+> `docs/superpowers/`-Struktur (vor der SDD-Restructure 2026-07-06). Die
+> Pfade in dieser Sektion sind historisch und werden nicht mehr vom Skill
+> erzeugt. Sie dienen als Referenz für ältere Projekte, die diese Struktur
+> noch verwenden.
 
 ### video-blog Setup (2026-06-27): Abgekuerzte Task-Permission-Namen
 

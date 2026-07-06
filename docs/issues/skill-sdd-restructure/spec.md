@@ -414,12 +414,10 @@ Diese Spec ändert den `workspace-bootstrap`-Skill wie folgt:
    GitHub Issues erwartet. Im Template dokumentieren, dass es sich um
    „lokale Issue-Ordner" handelt, nicht GitHub Issues.
 
-## Open Questions für Noah
+## Entscheidungen (Noah, 2026-07-06)
 
-1. **`docs/issues/` als Name OK?** Alternativ: `docs/tasks/`, `docs/work/`,
-   `docs/iterations/`. Ich empfehle `docs/issues/` wegen SDD-Konvention.
-2. **Soll `open-work.md` `open-work.md` oder `backlog.md` heißen?** Ersteres
-   ist sprechender, letzteres ist etablierter Community-Begriff.
-3. **Soll die `context/`-Abschnitt-Kopie automatisch beim Plan-Schreiben
-   entstehen, oder manuell?** Empfehlung: manuell durch den plan-change-
-   Subagent, der die relevanten Abschnitte aus `docs/ai/` extrahiert.
+1. **`docs/issues/` als Name** — entschieden: JA, beibehalten.
+2. **`open-work.md` als Dateiname** — entschieden: JA (nicht `backlog.md`).
+3. **`context/`-Abschnitte manuell** — entschieden: JA, durch den
+   plan-change-Subagent, der die relevanten Abschnitte aus `docs/ai/`
+   extrahiert. Nicht automatisiert.
