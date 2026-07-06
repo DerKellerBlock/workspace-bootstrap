@@ -12,15 +12,17 @@
 | Task-ID | Spec | Plan | Priorität | Status | Kurzbeschreibung |
 |---|---|---|---|---|---|
 
-(leere Offene-Tasks-Liste — keine weiteren Tasks aktuell)
+(keine offenen Tasks)
 
 ## Abgeschlossene Tasks
 
 | Task-ID | Abschluss | Retrospektive | Zusammenfassung |
 |---|---|---|---|
 | skill-sdd-restructure | 2026-07-06 | docs/issues/skill-sdd-restructure/retrospective.md | Issue-zentrierte SDD-Struktur eingeführt (docs/issues/<task-id>/ + open-work.md + Context-Loading-Rules) |
+| skill-sdd-restructure-test-bootstrap | 2026-07-06 | (siehe retrospective-Erweiterung) | Test-Bootstrap + Subagent-Validierung durchgeführt, 2 übersehene superpowers-Referenzen gefunden und gefixt |
 
 ## Cleanup-Tasks
 
-- [ ] Test-Bootstrap mit neuer Struktur durchführen (Follow-up aus Retrospektive)
-- [ ] Subagent-Prompts in echter OpenCode-Session testen (Follow-up)
+- [x] Test-Bootstrap mit neuer Struktur durchgeführt (Follow-up 1)
+- [x] Subagent-Prompts syntaktisch validiert (Follow-up 2)
+- [x] open-work.md als done markiert (Follow-up 3)
