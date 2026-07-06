@@ -136,15 +136,117 @@ Falls nach der Migration >10 abgeschlossene Tasks in `open-work.md`
 stehen, werden die ältesten in eine „Archiv"-Sektion unten verschoben
 (siehe `references/open-work-template.md`-Regel).
 
-## Schritt 6: `docs/ai/README.md` aktualisieren
+## Schritt 6: Referenzen und Instruktionen aktualisieren
 
-Die `docs/ai/README.md` wird aktualisiert, um die neue Struktur zu
-reflektieren:
+Die Migration verschiebt nicht nur Dateien — sie muss auch **Referenzen**
+in Konfigurations- und Agent-Dateien aktualisieren und **Instruktionen**
+ergänzen, damit die Subagents mit der neuen Struktur arbeiten.
+
+### Schritt 6a: `docs/ai/README.md` aktualisieren
 
 1. Verweis auf `open-work.md` in der Lese-Reihenfolge ergänzen
 2. Context-Loading-Rules ergänzen (falls noch nicht vorhanden)
 3. Falls die README noch `docs/superpowers/`-Pfade enthält, diese
    durch `docs/issues/<task-id>/` ersetzen
+
+### Schritt 6b: `AGENTS.md` aktualisieren
+
+1. Alle `docs/superpowers/`-Pfade durch `docs/issues/<task-id>/` ersetzen
+2. Onboarding-Sektion: `open-work.md` in Lese-Reihenfolge ergänzen
+3. Falls Context-Loading-Rules fehlen: ergänzen
+
+### Schritt 6c: `.opencode/agents/*.md` aktualisieren — Pfad-Replaces
+
+Alle `docs/superpowers/`-Pfade in den Subagent-Prompts ersetzen:
+
+```bash
+grep -rn "docs/superpowers" .opencode/agents/
+```
+
+Typische Ersetzungen:
+- `docs/superpowers/retrospectives/YYYY-MM-DD-<topic>-retro.md` →
+  `docs/issues/<task-id>/retrospective.md`
+- `docs/superpowers/explanations/YYYY-MM-DD-<topic>-location.md` →
+  `docs/issues/<task-id>/explanation.md`
+- `docs/superpowers/specs/<file>.md` → `docs/issues/<task-id>/spec.md`
+- `docs/superpowers/plans/<file>.md` → `docs/issues/<task-id>/plan.md`
+
+**Wichtig:** Ersetze nicht nur Pfade, sondern auch **Datum-Präfix-Pattern**
+wie `YYYY-MM-DD-<topic>` durch `<task-id>` — die neue Struktur hat keine
+Datum-Präfixe.
+
+### Schritt 6d: `.opencode/agents/*.md` aktualisieren — Instruktionen ergänzen
+
+**Das ist der Teil, den der Knowledge-Hub-Migration-Test aufgedeckt hat
+und der beim ersten Migration-Feature-Release übersehen wurde.**
+
+Pfad-Replaces allein reichen NICHT. Subagents, die Specs/Pläne schreiben
+oder Doku aktualisieren, brauchen **explizite Instruktionen** für die neue
+Struktur:
+
+1. **Plan-Subagent** (z.B. `plan-hub-change.md`): ergänze Ausgabe-Instruktion
+   „Schreibe Spec und Plan in `docs/issues/<task-id>/`:
+   `spec.md` + `plan.md` + `context/`. Task-ID = `<kurzer-slug>`. Trage
+   den neuen Task in `docs/ai/open-work.md` ein (Status `open`)."
+
+2. **Update-Docs-Subagent** (z.B. `update-hub-docs.md`): ergänze
+   „Bei Task-Abschluss: aktualisiere `docs/ai/open-work.md` — verschiebe
+   Task-Zeile von 'Offene Tasks' nach 'Abgeschlossene Tasks', setze
+   Status `done`."
+
+3. **Read-Docs-Subagent** (z.B. `read-hub-docs.md`): ergänze `open-work.md`
+   in der Lese-Priorität: „1. docs/ai/README.md, 2. docs/ai/open-work.md
+   (welche Tasks offen?), 3. ..."
+
+4. **Orchestrator** (z.B. `orchestrator-knowledge.md`): ergänze
+   Onboarding-Sektion: „1. AGENTS.md, 2. docs/ai/README.md,
+   3. docs/ai/open-work.md, 4. docs/ai/project-context.md, 5. Bei
+   Task-Bearbeitung: NUR den `docs/issues/<task-id>/`-Ordner laden."
+
+5. **Retrospect-Subagent** (z.B. `retrospect-iteration.md`): Pfad
+   `docs/issues/<task-id>/retrospective.md` (wahrscheinlich schon durch
+   6c erledigt, aber prüfen)
+
+6. **Explain-Location-Subagent** (z.B. `explain-location.md`): Pfad
+   `docs/issues/<task-id>/explanation.md` (wahrscheinlich schon durch
+   6c erledigt, aber prüfen)
+
+**Prüfung nach 6d:**
+```bash
+# Welche Agenten referenzieren open-work.md?
+grep -l "open-work" .opencode/agents/*.md
+# Welche Agenten referenzieren docs/issues/?
+grep -l "docs/issues/" .opencode/agents/*.md
+```
+
+Es sollten mind. 4 Agenten `open-work.md` referenzieren (Orchestrator,
+Plan, Read-Docs, Update-Docs) und mind. 5 Agenten `docs/issues/`
+(diese 4 + Retrospect oder Explain-Location).
+
+### Schritt 6e: `scripts/workspace_check.sh` aktualisieren
+
+Falls das Skript `docs/superpowers/`-Pfade hardcoded hat:
+
+```bash
+grep -n "superpowers" scripts/workspace_check.sh
+```
+
+Ersetze:
+- `docs/superpowers/specs` → `docs/issues`
+- `docs/superpowers/plans` → `docs/issues`
+- `docs/superpowers/explanations/.gitkeep` → `docs/ai/open-work.md` +
+  `docs/issues/.gitkeep`
+- `docs/superpowers/retrospectives/.gitkeep` → entfällt (in `docs/issues/`)
+
+### Schritt 6f: `docs/README.md` aktualisieren
+
+Falls die zentrale README `docs/superpowers/`-Referenzen hat:
+
+```bash
+grep -n "superpowers" docs/README.md
+```
+
+Ersetze durch `docs/issues/`-Referenzen.
 
 ## Schritt 7: Validierung
 
@@ -157,11 +259,25 @@ test -d docs/superpowers.bak-migration && echo "✅ backup exists" || echo "❌ 
 test ! -d docs/superpowers && echo "✅ old superpowers removed" || echo "❌ FAIL"
 
 # 3. Keine funktionalen docs/superpowers/ Referenzen mehr
-grep -rn "docs/superpowers" docs/ai/ AGENTS.md .opencode/ 2>/dev/null | \
-  grep -v "\.bak-migration" | grep -v "Historie" && echo "❌ FAIL" || echo "✅ no functional refs"
+grep -rn "docs/superpowers" docs/ai/ AGENTS.md .opencode/ scripts/workspace_check.sh 2>/dev/null | \
+  grep -v "\.bak-migration" | grep -v "Historie" | grep -v "changelog" | grep -v "known-issues" | grep -v "fixes" && echo "❌ FAIL" || echo "✅ no functional refs"
 
 # 4. open-work.md hat migrierte Tasks
 grep -c "docs/issues/" docs/ai/open-work.md
+
+# 5. Subagent-Instruktionen: open-work.md referenziert in mind. 4 Agenten
+OPEN_WORK_REFS=$(grep -l "open-work" .opencode/agents/*.md 2>/dev/null | wc -l)
+echo "open-work.md referenziert in $OPEN_WORK_REFS Agenten"
+test "$OPEN_WORK_REFS" -ge 4 && echo "✅ PASS" || echo "❌ FAIL: zu wenige open-work-Referenzen"
+
+# 6. Subagent-Instruktionen: docs/issues/ referenziert in mind. 5 Agenten
+ISSUES_REFS=$(grep -l "docs/issues/" .opencode/agents/*.md 2>/dev/null | wc -l)
+echo "docs/issues/ referenziert in $ISSUES_REFS Agenten"
+test "$ISSUES_REFS" -ge 5 && echo "✅ PASS" || echo "❌ FAIL: zu wenige docs/issues-Referenzen"
+
+# 7. workspace_check.sh: keine superpowers-Pfade
+grep -c "superpowers" scripts/workspace_check.sh
+# sollte 0 sein
 ```
 
 ## Beispiel: Knowledge Hub Migration
