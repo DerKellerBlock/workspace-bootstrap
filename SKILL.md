@@ -1,6 +1,6 @@
 ---
 name: workspace-bootstrap
-description: Bootstrap a new multi-repo workspace with meta-repo, sibling repos, OpenCode agent config, full docs/ai trees, workspace validation scripts, and the complete learning feedback loop (plan, review, implement, validate, review-diff, update-docs, retrospect, explain-location). Use this skill whenever the user wants to set up a new project, create a new workspace, bootstrap a repo structure, scaffold a multi-repo setup, or build a project analogous to an existing one. Trigger on phrases like "neues Projekt aufsetzen", "workspace einrichten", "analog zu <projekt>", "multi-repo setup", "scaffold a new project", "create a workspace", "set up a new project like <existing>", "bootstrap a workspace", "neuen Workspace anlegen", "Projekt-Struktur erstellen", "Agent-freundliches Projekt aufsetzen", or any request involving creating a structured project workspace with multiple repos or subprojects. Even if the user doesn't explicitly say "workspace" or "bootstrap", trigger when they describe wanting a new project with multiple subprojects, agent docs, or a structure analogous to an existing project.
+description: Bootstrap a new multi-repo workspace with meta-repo, sibling repos, OpenCode agent config, full docs/ai trees, workspace validation scripts, and the complete learning feedback loop (plan, review, implement, validate, review-diff, update-docs, retrospect, explain-location). Use this skill whenever the user wants to set up a new project, create a new workspace, bootstrap a repo structure, scaffold a multi-repo setup, or build a project analogous to an existing one. Trigger on phrases like "neues Projekt aufsetzen", "workspace einrichten", "analog zu <projekt>", "multi-repo setup", "scaffold a new project", "create a workspace", "set up a new project like <existing>", "bootstrap a workspace", "neuen Workspace anlegen", "Projekt-Struktur erstellen", "Agent-freundliches Projekt aufsetzen", "migriere auf neue Struktur", "migrate to SDD", "convert docs structure", "struktur migrieren", or any request involving creating a structured project workspace with multiple repos or subprojects. Even if the user doesn't explicitly say "workspace" or "bootstrap", trigger when they describe wanting a new project with multiple subprojects, agent docs, or a structure analogous to an existing project.
 ---
 
 # Workspace Bootstrap
@@ -390,6 +390,59 @@ Performance-Abschnitt braucht. Dateiname: `<source-file>-<section>.md`
 (z.B. `best-practices-performance.md`). Wird manuell durch den
 `plan-change`-Subagent beim Plan-Schreiben angelegt.
 
+## Migration-Modus: Alt → Neu Struktur
+
+Der Skill kann bestehende Projekte von der alten `docs/superpowers/`-
+Struktur (`specs/`, `plans/`, `explanations/`, `retrospectives/`,
+`quality-reports/`, `reviews/`) auf die neue `docs/issues/<task-id>/`-
+Struktur migrieren.
+
+### Auto-Detection
+
+Der Skill erkennt die alte Struktur, wenn im Ziel-Repo ein
+`docs/superpowers/`-Verzeichnis mit mind. einem der Unterordner `specs/`,
+`plans/`, `explanations/`, `retrospectives/` existiert. Er bietet dann die
+Migration an:
+
+> „Ich habe eine alte `docs/superpowers/`-Struktur erkannt. Soll ich auf
+> die neue `docs/issues/<task-id>/`-Struktur migrieren? (Backup wird
+> empfohlen)"
+
+**Nur nach Noahs ausdrücklicher Bestätigung** migrieren — niemals
+automatisch.
+
+### Migrations-Logik
+
+Siehe `references/migration-template.md` für die vollständige Schritt-für-
+Schritt-Anleitung. Zusammenfassung:
+
+1. **Backup:** `docs/superpowers/` → `docs/superpowers.bak-migration/`
+2. **`docs/issues/` anlegen**
+3. **Task-IDs normalisieren:** Datum-Präfix (`^\d{4}-\d{2}-\d{2}-`)
+   entfernen, Typ-Suffix (`-design`, `-retro`, `-location`,
+   `-iteration-location`) entfernen → Task-ID = Slug (z.B.
+   `acceleration-mps-parallel`)
+4. **Dateien zuordnen:** alle Dateien mit derselben Task-ID in einen
+   `docs/issues/<task-id>/`-Ordner kopieren (spec.md, plan.md,
+   retrospective.md, explanation.md, quality-report.md, review.md)
+5. **`docs/ai/open-work.md`** anlegen oder aktualisieren (migrierte Tasks
+   als `done` eintragen)
+6. **`docs/ai/README.md`** aktualisieren (Verweis auf `open-work.md`,
+   Context-Loading-Rules)
+7. **Validieren:** neue Struktur existiert, alte Struktur ist Backup,
+   keine funktionalen `docs/superpowers`-Referenzen mehr
+
+### Kollisions-Behandlung
+
+Falls 2 alte Dateien nach Normalisierung dieselbe Task-ID ergeben,
+bricht der Skill ab und fordert eine manuelle Entscheidung.
+
+### Backup-Strategie
+
+Die alte Struktur wird **umbenannt** (`docs/superpowers.bak-migration/`),
+nicht gelöscht. Noah kann das Backup später manuell entfernen, wenn die
+Migration erfolgreich war.
+
 ## Critical Rules
 
 - Do NOT destroy existing repos' `.git/` — only extend.
@@ -405,6 +458,8 @@ Performance-Abschnitt braucht. Dateiname: `<source-file>-<section>.md`
 - **Context-Loading-Rules einhalten:** bei Task-Bearbeitung lade NUR den `docs/issues/<task-id>/`-Ordner, nicht alle Issues oder alle `docs/ai/`-Dateien gleichzeitig.
 - **Task-ID-Konvention:** `<kurzer-slug>` ohne Datum-Präfix. Das Datum steht im Git.
 - **`docs/ai/open-work.md` aktuell halten:** bei Task-Abschluss (durch `update-docs`) Status auf `done` setzen, bei neuem Task Zeile ergänzen.
+- **Migration NUR nach Noah-Freigabe:** der Skill bietet Migration bei Auto-Detection an, migriert aber nur nach ausdrücklicher Bestätigung.
+- **Alte Struktur nicht sofort löschen:** bei Migration `docs/superpowers/` in `docs/superpowers.bak-migration/` umbenennen, nicht löschen — Rollback-Möglichkeit.
 - **Testing-Strategy MUSS vor Phase B definiert sein.** Bevor Sibling-Repos angelegt werden, muss der Projekttyp (Interview-Frage 11) erfasst und die `docs/ai/validation.md` Content-QA-Checkliste aus `references/testing-strategy-templates.md` gefüllt sein (oder per `websearch` Custom-Template gebaut und vom Nutzer freigegeben). Sonst hat der `test-feature`-Subagent keine Test-Runner-Kommandos in `<PROJECT_SPECIFIC_BASH_ALLOW>` — Tests können nicht laufen, der Workflow ist test-blind. Der `test-feature`-Subagent ist ein fester Workflow-Schritt (symmetrisch zu `security-review`), immer gebootet.
 - **Keine erfundenen Test-Ergebnisse.** Wenn ein projekttyp-spezifischer Test-Runner nicht verfügbar ist (Binary fehlt, Skript nicht definiert): `[skip: <reason>]` — niemals erfinden.
 - **Security-Profile MUSS vor Phase B definiert sein.** Bevor Sibling-Repos angelegt werden, muss Interview-Frage 12 (Security-Risiken) erfasst und die `docs/ai/security.md` Security-Checkliste aus `references/security-review-templates.md` gefüllt sein (oder per `websearch` Custom-Template gebaut und vom Nutzer freigegeben). Der `security-review`-Subagent wird IMMER gebootet — er ist ein fester Workflow-Schritt, nicht optional.

@@ -266,6 +266,10 @@ Beispiele: `video-blog-setup`, `auth-token-refresh`, `ui-redesign`.
 wählen einen Task, und laden NUR den `docs/issues/<task-id>/`-Ordner — nicht
 alle Issues oder alle `docs/ai/`-Dateien gleichzeitig.
 
+**Migration bestehender Projekte:** Falls das Projekt noch die alte
+`docs/superpowers/`-Struktur hat, siehe Migrations-Modus in `SKILL.md` und
+`references/migration-template.md`.
+
 ## AI Agent Onboarding
 
 Neue Agenten im Workspace lesen zuerst:

@@ -400,6 +400,10 @@ liegen primär im Meta-Repo. Die lokalen `docs/issues/`-Ordner sind für
 sibling-interne Tasks. Der zentrale Index `docs/ai/open-work.md` listet
 alle offenen Tasks.)
 
+**Migration bestehender Projekte:** Falls das Projekt noch die alte
+`docs/superpowers/`-Struktur hat, siehe Migrations-Modus in `SKILL.md` und
+`references/migration-template.md`.
+
 ---
 
 ## 5. docs/decisions/.gitkeep
