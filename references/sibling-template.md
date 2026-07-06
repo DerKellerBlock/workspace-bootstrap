@@ -43,15 +43,15 @@ Platzhalter:
 │   │   ├── changelog.md
 │   │   └── handoffs/
 │   │       └── .gitkeep
-│   ├── superpowers/
-│   │   ├── specs/
-│   │   │   └── .gitkeep
-│   │   ├── plans/
-│   │   │   └── .gitkeep
-│   │   ├── explanations/
-│   │   │   └── .gitkeep
-│   │   └── retrospectives/
-│   │       └── .gitkeep
+│   ├── issues/
+│   │   ├── .gitkeep
+│   │   └── <task-id>/
+│   │       ├── spec.md
+│   │       ├── plan.md
+│   │       ├── context/
+│   │       │   └── .gitkeep
+│   │       ├── retrospective.md      # nach Abschluss
+│   │       └── explanation.md        # nach Abschluss
 │   ├── decisions/
 │   │   └── .gitkeep
 │   ├── product/

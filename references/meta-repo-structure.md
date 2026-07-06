@@ -59,15 +59,13 @@ Platzhalter:
 │   │   ├── changelog.md
 │   │   └── handoffs/
 │   │       └── .gitkeep
-│   ├── superpowers/
-│   │   ├── specs/
-│   │   │   └── .gitkeep
-│   │   ├── plans/
-│   │   │   └── YYYY-MM-DD-<WORKSPACE_NAME>-setup-plan.md
-│   │   ├── explanations/
-│   │   │   └── .gitkeep
-│   │   └── retrospectives/
-│   │       └── .gitkeep
+│   ├── issues/
+│   │   ├── .gitkeep
+│   │   └── <workspace-name>-setup/
+│   │       ├── spec.md              (optional beim Setup)
+│   │       ├── plan.md
+│   │       └── context/
+│   │           └── .gitkeep
 │   └── decisions/
 │       └── .gitkeep
 └── scripts/
@@ -480,7 +478,7 @@ Dieses Verzeichnis enthält die Workspace-Level-Doku des Meta-Repos. Sibling-spe
 - `ai-rules.md` — Generelle AI-Regeln
 - `<DOMAIN>-rules.md` — Projektspezifische Regeln
 - `ai/` — AI-Doku (project-context, architecture, decisions, ...)
-- `superpowers/` — Specs, Pläne, Explanations, Retrospectives
+- `issues/` — Issue-zentrierte SDD-Struktur (pro Task ein Ordner mit spec.md, plan.md, context/)
 - `decisions/` — ADRs (Architectural Decision Records)
 
 ## Subprojekte
@@ -528,7 +526,7 @@ Strukturierte Doku für AI-Agenten, die im Meta-Repo arbeiten.
 1. `project-context.md`
 2. `architecture.md`
 3. `validation.md`
-4. Bei Feature-Arbeit: relevante Spec / Plan unter `../superpowers/`
+4. Bei Feature-Arbeit: relevante Spec / Plan unter `docs/issues/<task-id>/`
 ```
 
 ---
