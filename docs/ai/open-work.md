@@ -11,8 +11,7 @@
 
 | Task-ID | Spec | Plan | Priorität | Status | Kurzbeschreibung |
 |---|---|---|---|---|---|
-
-(keine offenen Tasks)
+| skill-migration-feature | docs/issues/skill-migration-feature/spec.md | docs/issues/skill-migration-feature/plan.md | high | open | Alt → Neu Struktur Konvertierung (Migration-Modus im Skill) |
 
 ## Abgeschlossene Tasks
 
